@@ -4,6 +4,8 @@ PUAN finds valid solutions (aka configurations) from boolean choices.
 Hard rules define valid combinations. User selections, preferences, and time rules help
 the solver choose between them.
 
+PUAN finds configurations (aka solutions) from Boolean choices. Hard rules constrain which are valid. Selections and preferences guide the solver.
+
 The SDK turns this model into a binary integer linear program (ILP). Each variable is `0`
 (inactive) or `1` (active).
 
@@ -15,13 +17,11 @@ The SDK turns this model into a binary integer linear program (ILP). Each variab
 4. Build a ruleset and query it with an ordered list of selections.
 5. Get a solution with the resulting primitive values.
 
-Assumptions are hard rules. Selections are ranked requests, and may be ignored if it
-conflicts with a hard rule or a later selection. Later selections have higher priority, 
-and selections override ruleset preferences.
+Assumptions are hard rules. Selections are ranked requests. The program may ignore a request if it conflicts with a hard rule or a later selection. Later selections outrank earlier ones, and selections outrank preferreds.
 
-Configurations should have as few variables as possible, while still respecting assumptions and satisfy user selections.
+The program seeks configurations with as few active choices as possible, while still respecting assumptions and satisfy selections.
 
-When time is enabled, the solver chooses exactly one allowed period. It prefers the earliest
+When time is enabled, the program chooses exactly one allowed period. It prefers the earliest
 valid period unless selections or assumptions require another.
 
 ## Logical expressions
@@ -36,7 +36,7 @@ Some supported expressions are:
 
 ## Querying for solutions
 
-Query pre-built rulesets with selection requests. Returns optimal solutions.
+Query a pre-built ruleset with selection requests.
 
 Some query capabilities are:
 
@@ -65,8 +65,7 @@ A solution for a time-enabled ruleset has exactly one period.
 : A variable of an expression, or a primitive used in an expression assumption or preference.
 
 **Support variable / derived variable**
-: Variable identifying an expression. Lets expressions be joined, assumed, or preferred. 
-Not part of solutions.
+: A variable that identifies an expression. It lets you join, assume, or prefer that expression, but it does not appear in solutions.
 
 **Forbidden period**
 : A time range the solver cannot choose within the ruleset's time window.
@@ -97,11 +96,10 @@ periods.
 : A primitive can be selected.
 
 **Selections**
-: A request to add or remove primitives. Later selections take priority when
-requests conflict, but they never override hard rules.
+: Requests to add or remove primitives.
 
 **Selection group**
 : An ordered list of selections.
 
 **Weights / objectives**
-: Varibles are assigned integer weights. The solver uses these to choose the optimal valid solution.
+: Variables are assigned integer weights. The solver uses these to choose an optimal solution.
