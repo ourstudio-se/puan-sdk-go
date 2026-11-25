@@ -9,18 +9,26 @@ Applies to code written or reviewed in this repo.
 - Readability and maintainability come before conciseness or performance, unless a performance requirement says otherwise.
 - Remove duplication in the code you are touching when the copies change for the same reason. Pieces that only look alike stay separate.
 - Throwing away or rewriting an existing implementation needs explicit permission. Ask before starting.
-- Don't use deprecated things like fields, functions or API methods.
+- Don't use deprecated fields, functions or API methods.
+
+## Functions
+
 - Write small functions that does a single thing.
 - Break up long functions doing many things into smaller ones.
 
-### Functions
+### Naming
 
-#### Separate data transformation from orchestration
+In addition to general naming rules:
+
+- A functions argument is part of its name. `insert(car Car)` is better than `insertCar(car Car)`.
+- The struct having the function is part of the name. `carRepository.Get` is better than `carRepository.getCar()`.
+
+### Separate data transformation from orchestration
 
 A function usually does one of these things:
 
 - Calculate or transform data.
-- Coordinate calls to storage, APIs, or other services.
+- Coordinate calls to storage, APIs, or other functions.
 
 It shouldn't do both.
 
@@ -54,6 +62,38 @@ func toLower(keys []string) []string {
 }
 ```
 
+### Prefer immutable functions
+
+Unless there is an explicit requirement, write non-mutating functions.
+
+
+**Bad**
+```
+func toLower(keys []string) {
+	for i, key := range keys {
+		keys[i] strings.ToLower(key)
+	}
+}
+```
+
+**Good**
+```
+func toLower(keys []string) []string {
+	keysLower := make([]string, len(keys))
+	for i, key := range keys {
+		keysLower[i] = strings.ToLower(key)
+	}
+
+	return keysLower
+}
+```
+
+### Testing
+
+- Write unit tests for functions that mutates or transforms data.
+- In most cases it is enough to write unit tests for "leaf functions", I.E.
+  functions that don't call other functions. There are exceptions.
+
 ## Formatting
 
 - Match the surrounding code, even where it differs from standard style
@@ -71,6 +111,8 @@ func toLower(keys []string) []string {
   "Legacy", "Unified", "Improved", "Enhanced", "Wrapper". When one tempts
   you, find a name for the thing's purpose; ask only when no good name
   exists.
+- Use consistent names. Consistency within a file trumps consistency
+  in the project as a whole.
 
 ## Comments
 
@@ -80,3 +122,16 @@ func toLower(keys []string) []string {
 - Keep existing comments that explain why something exists, even through a
   refactor. A comment describing code that no longer exists goes with that
   code. Otherwise remove a comment only when you can prove it is wrong.
+
+## Testing
+
+- Prefer many small unit tests to fewer large ones.
+- A test function should test a single thing. To test many things, write many functions with the same setup.
+- Fake data whenever it is possible and doesn't reduce readability.
+- Avoid mocks. Instead, isolate what you want to test in a function without dependencies, and test that.
+
+## Error handling
+
+- Avoid panics (reserve for truly exceptional cases).
+- Use `go-errors` package to get stack traces.
+	- Use `go-errors` to wrap external errors from libraries.

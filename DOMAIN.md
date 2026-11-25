@@ -1,10 +1,6 @@
 # Configuration domain
 
-PUAN finds valid solutions (aka configurations) from boolean choices.
-Hard rules define valid combinations. User selections, preferences, and time rules help
-the solver choose between them.
-
-PUAN finds configurations (aka solutions) from Boolean choices. Hard rules constrain which are valid. Selections and preferences guide the solver.
+PUAN finds configurations (aka solutions) from Boolean choices. Hard rules constrain which are valid. Selections and preferences guide the program.
 
 The SDK turns this model into a binary integer linear program (ILP). Each variable is `0`
 (inactive) or `1` (active).
@@ -22,11 +18,11 @@ Assumptions are hard rules. Selections are ranked requests. The program may igno
 The program seeks configurations with as few active choices as possible, while still respecting assumptions and satisfy selections.
 
 When time is enabled, the program chooses exactly one allowed period. It prefers the earliest
-valid period unless selections or assumptions require another.
+valid period unless selections or rules require another.
 
 ## Logical expressions
 
-Building an expression creates a derived variable with an ID. Building the expression does not enforce it; use `Assume` for that.
+Building an expression creates a derived variable with an ID. Creating the expression does not enforce it; use `Assume` for that.
 
 Some supported expressions are:
 
@@ -84,6 +80,9 @@ the ILP solver.
 **Preferreds**
 : A soft request to make a variable or expression true. Hard rules and selections take priority. A
 time-bound preferred applies only in its period.
+
+**Assume**
+: An assumed expression or variable must be true. A time-bound assume applies only in its period.
 
 **Primitive**
 : A named Boolean choice, such as a package, item, option, or variant. Primitives are part of solutions.
