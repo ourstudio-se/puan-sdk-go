@@ -8,19 +8,19 @@ Applies to code written or reviewed in this repo.
 - Have clear boundaries and avoid implicit coupling.
 - Readability and maintainability come before conciseness or performance, unless a performance requirement says otherwise.
 - Remove duplication in the code you are touching when the copies change for the same reason. Pieces that only look alike stay separate.
-- Throwing away or rewriting an existing implementation needs explicit permission. Ask before starting.
+- Get explicit permission before replacing or rewriting an implementation.
 - Don't use deprecated fields, functions or API methods.
 
 ## Functions
 
-- Write small functions that does a single thing.
+- Write small functions. Each should do one thing.
 - Break up long functions doing many things into smaller ones.
 
 ### Naming
 
 In addition to general naming rules:
 
-- A functions argument is part of its name. `insert(car Car)` is better than `insertCar(car Car)`.
+- An argument is part of the function name. `insert(car Car)` is better than `insertCar(car Car)`.
 - The struct having the function is part of the name. `carRepository.Get` is better than `carRepository.getCar()`.
 
 ### Separate data transformation from orchestration
@@ -64,14 +64,13 @@ func toLower(keys []string) []string {
 
 ### Prefer immutable functions
 
-Unless there is an explicit requirement, write non-mutating functions.
-
+Prefer functions that do not mutate their inputs.
 
 **Bad**
 ```
 func toLower(keys []string) {
 	for i, key := range keys {
-		keys[i] strings.ToLower(key)
+		keys[i] = strings.ToLower(key)
 	}
 }
 ```
@@ -91,21 +90,20 @@ func toLower(keys []string) []string {
 ### Testing
 
 - Write unit tests for functions that mutates or transforms data.
-- In most cases it is enough to write unit tests for "leaf functions", I.E.
-  functions that don't call other functions. There are exceptions.
+- Usually, unit tests for leaf functions (function that don't call other functions) are enough. 
+  Add tests for other functions when needed.
 
 ## Formatting
 
-- Match the surrounding code, even where it differs from standard style
-  guides; consistency within a file wins. A repo's formatter or linter config
-  counts as the surrounding style and wins over a file that has drifted.
-- Format only the lines you touch, unless the repo formats on commit or in
-  CI; then the whole file is fine.
+- Follow the surrounding code, even when it differs from standard style guides. 
+  Keep each file consistent. A repo's formatter or linter config counts as the 
+  surrounding style and wins over a file that has drifted.
 
 ## Naming
 
-- Names should explain the code as clearly as possible.
-- Names should be as short as possible.
+- Balance below opposing directions for clear, concise names.
+	- Names should explain the code as clearly as possible.
+	- Names should be as short as possible.
 - Simpler words are better. `Get` is better than `Acquire`.
 - Temporal and historical words stay out of names: "New", "Old",
   "Legacy", "Unified", "Improved", "Enhanced", "Wrapper". When one tempts
@@ -133,5 +131,4 @@ func toLower(keys []string) []string {
 ## Error handling
 
 - Avoid panics (reserve for truly exceptional cases).
-- Use `go-errors` package to get stack traces.
-	- Use `go-errors` to wrap external errors from libraries.
+- Use `go-errors` to wrap errors from external libraries and preserve stack traces.
