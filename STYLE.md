@@ -69,7 +69,7 @@ Prefer functions that do not mutate their inputs.
 ```
 func toLower(keys []string) {
 	for i, key := range keys {
-		keys[i] = fistrings.ToLower(key)
+		keys[i] = strings.ToLower(key)
 	}
 }
 ```
