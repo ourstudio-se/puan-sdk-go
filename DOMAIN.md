@@ -1,6 +1,6 @@
 # Configuration domain
 
-PUAN finds configurations (aka solutions) from Boolean choices. Hard rules constrain which are valid. Selections and preferences guide the program.
+PUAN finds configurations (aka solutions) from Boolean choices. Hard rules constrain which are valid. Selections and preferences guide the solver.
 
 The SDK turns this model into a binary integer linear program (ILP). Each variable is `0`
 (inactive) or `1` (active).

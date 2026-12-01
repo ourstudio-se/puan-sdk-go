@@ -8,7 +8,6 @@ Applies to code written or reviewed in this repo.
 - Have clear boundaries and avoid implicit coupling.
 - Readability and maintainability come before conciseness or performance, unless a performance requirement says otherwise.
 - Remove duplication in the code you are touching when the copies change for the same reason. Pieces that only look alike stay separate.
-- Get explicit permission before replacing or rewriting an implementation.
 - Don't use deprecated fields, functions or API methods.
 
 ## Functions
@@ -21,7 +20,7 @@ Applies to code written or reviewed in this repo.
 In addition to general naming rules:
 
 - An argument is part of the function name. `insert(car Car)` is better than `insertCar(car Car)`.
-- The struct having the function is part of the name. `carRepository.Get` is better than `carRepository.getCar()`.
+- The struct owning the function is part of the name. `carRepository.Get` is better than `carRepository.getCar()`.
 
 ### Separate data transformation from orchestration
 
@@ -70,7 +69,7 @@ Prefer functions that do not mutate their inputs.
 ```
 func toLower(keys []string) {
 	for i, key := range keys {
-		keys[i] = strings.ToLower(key)
+		keys[i] = fistrings.ToLower(key)
 	}
 }
 ```
@@ -91,13 +90,13 @@ func toLower(keys []string) []string {
 
 - Write unit tests for functions that mutates or transforms data.
 - Usually, unit tests for leaf functions (function that don't call other functions) are enough. 
-  Add tests for other functions when needed.
+  Only add tests for other functions when needed.
 
 ## Formatting
 
+- Obey formatting and lint rules.
 - Follow the surrounding code, even when it differs from standard style guides. 
-  Keep each file consistent. A repo's formatter or linter config counts as the 
-  surrounding style and wins over a file that has drifted.
+  Keep each file consistent.
 
 ## Naming
 
@@ -109,7 +108,7 @@ func toLower(keys []string) []string {
   "Legacy", "Unified", "Improved", "Enhanced", "Wrapper". When one tempts
   you, find a name for the thing's purpose; ask only when no good name
   exists.
-- Use consistent names. Consistency within a file trumps consistency
+- Use consistent names. Consistent naming within a file trumps consistency
   in the project as a whole.
 
 ## Comments
@@ -127,8 +126,28 @@ func toLower(keys []string) []string {
 - A test function should test a single thing. To test many things, write many functions with the same setup.
 - Fake data whenever it is possible and doesn't reduce readability.
 - Avoid mocks. Instead, isolate what you want to test in a function without dependencies, and test that.
+- Only add the smallest set of tests that proves behavior. Avoid redundant scenarios.
+
+## Observability
+
+- Log meaningful technical details internally.
+
+## Security considerations
+
+- Sanitize user inputs thoroughly.
+- Parameterize database queries.
+- Don't leak internal or sensitive information in client responses.
+
+# GO-lang specific guidelines
+
+- Follow the [Uber Go style guide](https://github.com/uber-go/guide/blob/master/style.md).
 
 ## Error handling
 
 - Avoid panics (reserve for truly exceptional cases).
-- Use `go-errors` to wrap errors from external libraries and preserve stack traces.
+- Use `github.com/go-errors/errors` to wrap errors from external libraries and preserve stack traces.
+- Wrap errors with context using `errors.WrapPrefix` if it is an error from `github.com/go-errors/errors`.
+
+## Testing
+
+- It is generally enough to use `assert.Error` or `assert.NoError` instead of validating the specific error message. An exception is when we want to validate error content for branching logic.
