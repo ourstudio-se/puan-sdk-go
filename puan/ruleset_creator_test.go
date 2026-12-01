@@ -319,49 +319,49 @@ func Test_RulesetCreator_calculateAllowedPartitionedPeriods(
 	assert.Equal(t, want, got)
 }
 
-func Test_RulesetCreator_setSingleOrOR_givenNoIDs_shouldReturnError(t *testing.T) {
+func Test_RulesetCreator_SetSingleOrOR_givenNoIDs_shouldReturnError(t *testing.T) {
 	creator := NewRulesetCreator()
-	_, err := creator.setSingleOrOR([]string{}...)
+	_, err := creator.SetSingleOrOR([]string{}...)
 
 	assert.ErrorIs(t, err, puanerror.InvalidArgument)
 }
 
-func Test_RulesetCreator_setSingleOrOR_givenDuplicatedIDs_shouldReturnID(t *testing.T) {
+func Test_RulesetCreator_SetSingleOrOR_givenDuplicatedIDs_shouldReturnID(t *testing.T) {
 	code := fake.New[string]()
 	creator := NewRulesetCreator()
-	got, err := creator.setSingleOrOR(code, code)
+	got, err := creator.SetSingleOrOR(code, code)
 
 	assert.NoError(t, err)
 	assert.Equal(t, code, got)
 }
 
-func Test_RulesetCreator_setSingleOrXOR_givenNoIDs_shouldReturnError(t *testing.T) {
+func Test_RulesetCreator_SetSingleOrXOR_givenNoIDs_shouldReturnError(t *testing.T) {
 	creator := NewRulesetCreator()
-	_, err := creator.setSingleOrXOR([]string{}...)
+	_, err := creator.SetSingleOrXOR([]string{}...)
 
 	assert.ErrorIs(t, err, puanerror.InvalidArgument)
 }
 
-func Test_RulesetCreator_setSingleOrXOR_givenDuplicatedIDs_shouldReturnID(t *testing.T) {
+func Test_RulesetCreator_SetSingleOrXOR_givenDuplicatedIDs_shouldReturnID(t *testing.T) {
 	code := fake.New[string]()
 	creator := NewRulesetCreator()
-	got, err := creator.setSingleOrXOR(code, code)
+	got, err := creator.SetSingleOrXOR(code, code)
 
 	assert.NoError(t, err)
 	assert.Equal(t, code, got)
 }
 
-func Test_RulesetCreator_setSingleOrAND_givenNoIDs_shouldReturnError(t *testing.T) {
+func Test_RulesetCreator_SetSingleOrAND_givenNoIDs_shouldReturnError(t *testing.T) {
 	creator := NewRulesetCreator()
-	_, err := creator.setSingleOrAnd([]string{}...)
+	_, err := creator.SetSingleOrAnd([]string{}...)
 
 	assert.ErrorIs(t, err, puanerror.InvalidArgument)
 }
 
-func Test_RulesetCreator_setSingleOrAND_givenDuplicatedIDs_shouldReturnID(t *testing.T) {
+func Test_RulesetCreator_SetSingleOrAND_givenDuplicatedIDs_shouldReturnID(t *testing.T) {
 	code := fake.New[string]()
 	creator := NewRulesetCreator()
-	got, err := creator.setSingleOrAnd(code, code)
+	got, err := creator.SetSingleOrAnd(code, code)
 
 	assert.NoError(t, err)
 	assert.Equal(t, code, got)

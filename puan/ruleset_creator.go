@@ -442,7 +442,7 @@ func (c *RulesetCreator) getTimeBoundAssumedVariablesInPeriods(
 func (c *RulesetCreator) createExactlyOnePeriodConstraint(
 	periodVariables TimeBoundVariables,
 ) error {
-	exactlyOnePeriod, err := c.setSingleOrXOR(periodVariables.ids()...)
+	exactlyOnePeriod, err := c.SetSingleOrXOR(periodVariables.ids()...)
 	if err != nil {
 		return err
 	}
@@ -467,7 +467,7 @@ func (c *RulesetCreator) createPeriodPreferreds(
 
 	for serializedPeriodIDs, preferredIDs := range groupedByPeriods {
 		periodIDs := serializedPeriodIDs.ids()
-		anyPeriodID, err := c.setSingleOrOR(periodIDs...)
+		anyPeriodID, err := c.SetSingleOrOR(periodIDs...)
 		if err != nil {
 			return err
 		}
@@ -511,12 +511,12 @@ func (c *RulesetCreator) setTimeBoundConstraint(
 	periodIDs []string,
 	assumedIDs []string,
 ) (string, error) {
-	combinedPeriodsID, err := c.setSingleOrOR(periodIDs...)
+	combinedPeriodsID, err := c.SetSingleOrOR(periodIDs...)
 	if err != nil {
 		return "", err
 	}
 
-	combinedAssumedID, err := c.setSingleOrAnd(assumedIDs...)
+	combinedAssumedID, err := c.SetSingleOrAnd(assumedIDs...)
 	if err != nil {
 		return "", err
 	}
@@ -524,7 +524,7 @@ func (c *RulesetCreator) setTimeBoundConstraint(
 	return c.SetImply(combinedPeriodsID, combinedAssumedID)
 }
 
-func (c *RulesetCreator) setSingleOrOR(ids ...string) (string, error) {
+func (c *RulesetCreator) SetSingleOrOR(ids ...string) (string, error) {
 	if len(ids) == 0 {
 		return "", errors.Errorf(
 			"%w: at least one id is required",
@@ -540,7 +540,7 @@ func (c *RulesetCreator) setSingleOrOR(ids ...string) (string, error) {
 	return c.SetOr(deduped...)
 }
 
-func (c *RulesetCreator) setSingleOrXOR(ids ...string) (string, error) {
+func (c *RulesetCreator) SetSingleOrXOR(ids ...string) (string, error) {
 	if len(ids) == 0 {
 		return "", errors.Errorf(
 			"%w: at least one id is required",
@@ -556,7 +556,7 @@ func (c *RulesetCreator) setSingleOrXOR(ids ...string) (string, error) {
 	return c.SetXor(deduped...)
 }
 
-func (c *RulesetCreator) setSingleOrAnd(ids ...string) (string, error) {
+func (c *RulesetCreator) SetSingleOrAnd(ids ...string) (string, error) {
 	if len(ids) == 0 {
 		return "", errors.Errorf(
 			"%w: at least one id is required",
@@ -577,7 +577,7 @@ func (c *RulesetCreator) createAssumeConstraints() error {
 		return nil
 	}
 
-	root, err := c.setSingleOrAnd(c.assumedVariables...)
+	root, err := c.SetSingleOrAnd(c.assumedVariables...)
 	if err != nil {
 		return err
 	}
