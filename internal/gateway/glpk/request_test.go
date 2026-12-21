@@ -4,14 +4,13 @@ import (
 	"testing"
 
 	"github.com/ourstudio-se/puan-sdk-go/internal/fake"
-	"github.com/ourstudio-se/puan-sdk-go/internal/pldag"
 	"github.com/ourstudio-se/puan-sdk-go/internal/weights"
 	"github.com/ourstudio-se/puan-sdk-go/puan"
 	"github.com/stretchr/testify/assert"
 )
 
 func Test_newSolveRequest(t *testing.T) {
-	polyhedron := pldag.NewFakePolyhedron()
+	polyhedron := fake.NewPolyhedron()
 	variableIDs := []string{"x", "y"}
 	objectives := fake.New[[]Objective]()
 
@@ -33,7 +32,7 @@ func Test_newSolveRequest(t *testing.T) {
 }
 
 func Test_newSolveRequestFromQuery_givenQuery_shouldReturnSolveRequest(t *testing.T) {
-	polyhedron := pldag.NewFakePolyhedron()
+	polyhedron := fake.NewPolyhedron()
 	variableIDs := []string{"x", "y"}
 	objective := map[string]int{"x": 2, "y": 4}
 
@@ -63,7 +62,7 @@ func Test_newSolveRequestFromQuery_givenQuery_shouldReturnSolveRequest(t *testin
 }
 
 func Test_newSolveRequestFromMultiQuery(t *testing.T) {
-	polyhedron := pldag.NewFakePolyhedron()
+	polyhedron := fake.NewPolyhedron()
 	variableIDs := []string{"x", "y"}
 	queryWeights := []weights.Weights{
 		{"x": 3, "y": 4},

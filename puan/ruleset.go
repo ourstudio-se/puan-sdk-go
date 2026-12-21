@@ -9,11 +9,12 @@ import (
 	"github.com/ourstudio-se/puan-sdk-go/internal/pldag"
 	"github.com/ourstudio-se/puan-sdk-go/internal/utils"
 	"github.com/ourstudio-se/puan-sdk-go/internal/weights"
+	"github.com/ourstudio-se/puan-sdk-go/lp"
 	"github.com/ourstudio-se/puan-sdk-go/puanerror"
 )
 
 type Ruleset struct {
-	polyhedron           *pldag.Polyhedron
+	polyhedron           *lp.Polyhedron
 	selectableVariables  []string
 	dependentVariables   []string
 	independentVariables []string
@@ -24,7 +25,7 @@ type Ruleset struct {
 // For when creating a rule set from a serialized representation
 // When setting up new rule sets, use RulesetCreator instead
 func HydrateRuleSet(
-	aMatrix SparseMatrix,
+	aMatrix lp.SparseMatrix,
 	bVector []int,
 	dependentVariables []string,
 	independentVariables []string,
@@ -32,7 +33,7 @@ func HydrateRuleSet(
 	preferredVariables []string,
 	periodVariables TimeBoundVariables,
 ) (Ruleset, error) {
-	polyhedron, err := pldag.NewPolyhedron(aMatrix, bVector)
+	polyhedron, err := lp.NewPolyhedron(aMatrix, bVector)
 	if err != nil {
 		return Ruleset{}, err
 	}
@@ -48,7 +49,7 @@ func HydrateRuleSet(
 }
 
 func newRuleset(
-	polyhedron *pldag.Polyhedron,
+	polyhedron *lp.Polyhedron,
 	selectableVariables []string,
 	dependentVariables []string,
 	independentVariables []string,
@@ -135,7 +136,7 @@ func validateVariables(selectable, dependent, independent, preferreds, periods [
 	return nil
 }
 
-func (r *Ruleset) Polyhedron() *pldag.Polyhedron {
+func (r *Ruleset) Polyhedron() *lp.Polyhedron {
 	return r.polyhedron
 }
 
@@ -381,7 +382,7 @@ func (r *Ruleset) setAuxiliaryConstraint(constraint pldag.AuxiliaryConstraint) e
 		return err
 	}
 
-	r.polyhedron.Extend(row, constraint.Bias())
+	r.polyhedron.Extend(row, int(constraint.Bias()))
 
 	return nil
 }

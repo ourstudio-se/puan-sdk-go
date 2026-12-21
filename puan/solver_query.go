@@ -2,18 +2,18 @@ package puan
 
 import (
 	"github.com/go-errors/errors"
-	"github.com/ourstudio-se/puan-sdk-go/internal/pldag"
 	"github.com/ourstudio-se/puan-sdk-go/internal/weights"
+	"github.com/ourstudio-se/puan-sdk-go/lp"
 )
 
 type SolverQuery struct {
-	polyhedron *pldag.Polyhedron
+	polyhedron *lp.Polyhedron
 	variables  []string
 	weights    weights.Weights
 }
 
 func NewSolverQuery(
-	polyhedron *pldag.Polyhedron,
+	polyhedron *lp.Polyhedron,
 	variables []string,
 	weights weights.Weights,
 ) *SolverQuery {
@@ -24,7 +24,7 @@ func NewSolverQuery(
 	}
 }
 
-func (q *SolverQuery) Polyhedron() *pldag.Polyhedron {
+func (q *SolverQuery) Polyhedron() *lp.Polyhedron {
 	return q.polyhedron
 }
 
@@ -37,13 +37,13 @@ func (q *SolverQuery) Weights() weights.Weights {
 }
 
 type MultiWeightSolverQuery struct {
-	polyhedron *pldag.Polyhedron
+	polyhedron *lp.Polyhedron
 	variables  []string
 	weights    []weights.Weights
 }
 
 func NewMultiWeightSolverQuery(
-	polyhedron *pldag.Polyhedron,
+	polyhedron *lp.Polyhedron,
 	variables []string,
 	weights []weights.Weights,
 ) *MultiWeightSolverQuery {
@@ -54,7 +54,7 @@ func NewMultiWeightSolverQuery(
 	}
 }
 
-func (q *MultiWeightSolverQuery) Polyhedron() *pldag.Polyhedron {
+func (q *MultiWeightSolverQuery) Polyhedron() *lp.Polyhedron {
 	return q.polyhedron
 }
 

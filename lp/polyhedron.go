@@ -1,4 +1,6 @@
-package pldag
+// Package lp holds the linear program form of a ruleset: A*x <= b over
+// binary variables.
+package lp
 
 import (
 	"slices"
@@ -40,9 +42,9 @@ func (p *Polyhedron) AddEmptyColumn() {
 	p.aMatrix.addEmptyColumn()
 }
 
-func (p *Polyhedron) Extend(row []int, bias Bias) {
-	p.aMatrix.addRow(row)
-	p.bVector = append(p.bVector, int(bias))
+func (p *Polyhedron) Extend(row []int, bias int) {
+	p.aMatrix.AddRow(row)
+	p.bVector = append(p.bVector, bias)
 }
 
 func (p *Polyhedron) Copy() *Polyhedron {

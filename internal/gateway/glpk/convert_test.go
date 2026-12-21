@@ -7,7 +7,6 @@ import (
 	"github.com/stretchr/testify/assert"
 
 	"github.com/ourstudio-se/puan-sdk-go/internal/fake"
-	"github.com/ourstudio-se/puan-sdk-go/internal/pldag"
 	"github.com/ourstudio-se/puan-sdk-go/puan"
 )
 
@@ -99,7 +98,7 @@ func Test_solutionResponse_getManySolutions_givenMismatchedCount_shouldReturnErr
 }
 
 func Test_toSparseMatrixPayload(t *testing.T) {
-	entity := pldag.NewFakeSparseMatrix()
+	entity := fake.NewSparseMatrix()
 
 	sparseMatrix := toSparseMatrixPayload(entity)
 

@@ -1,4 +1,4 @@
-package pldag
+package lp
 
 import (
 	"slices"
@@ -74,13 +74,13 @@ func allInRange(indices []int, size int) bool {
 func NewSparseMatrixFromDense(matrix [][]int) SparseMatrix {
 	sparseMatrix := SparseMatrix{}
 	for _, row := range matrix {
-		sparseMatrix.addRow(row)
+		sparseMatrix.AddRow(row)
 	}
 
 	return sparseMatrix
 }
 
-func (s *SparseMatrix) addRow(row []int) {
+func (s *SparseMatrix) AddRow(row []int) {
 	rowIndex := s.shape.nrOfRows
 	for columnIndex, value := range row {
 		isZero := value == 0
@@ -114,7 +114,7 @@ func (s SparseMatrix) copy() SparseMatrix {
 	}
 }
 
-func (s SparseMatrix) asDense() [][]int {
+func (s SparseMatrix) AsDense() [][]int {
 	dense := make([][]int, s.shape.nrOfRows)
 	for i := range dense {
 		dense[i] = make([]int, s.shape.nrOfColumns)

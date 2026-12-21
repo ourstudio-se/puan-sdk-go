@@ -1,7 +1,7 @@
 package glpk
 
 import (
-	"github.com/ourstudio-se/puan-sdk-go/internal/pldag"
+	"github.com/ourstudio-se/puan-sdk-go/lp"
 	"github.com/ourstudio-se/puan-sdk-go/puan"
 )
 
@@ -39,7 +39,7 @@ func newSolveRequestFromMultiQuery(
 }
 
 func newSolveRequest(
-	polyhedron *pldag.Polyhedron,
+	polyhedron *lp.Polyhedron,
 	variableIDs []string,
 	objectives ...Objective,
 ) SolveRequest {

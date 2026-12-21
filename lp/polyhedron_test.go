@@ -1,4 +1,4 @@
-package pldag
+package lp
 
 import (
 	"testing"
@@ -29,7 +29,7 @@ func Test_AddEmptyColumn_shouldIncrementNrOfColumns(t *testing.T) {
 
 func Test_Extend_extendToPopulatedPolyhedron(t *testing.T) {
 	row := []int{0, 0, 1}
-	b := Bias(1)
+	b := 1
 
 	polyhedron := Polyhedron{
 		aMatrix: SparseMatrix{
@@ -55,7 +55,7 @@ func Test_Extend_extendToPopulatedPolyhedron(t *testing.T) {
 
 func Test_Extend_extendToEmptyPolyhedron(t *testing.T) {
 	row := []int{0, 1}
-	b := Bias(1)
+	b := 1
 
 	polyhedron := Polyhedron{}
 

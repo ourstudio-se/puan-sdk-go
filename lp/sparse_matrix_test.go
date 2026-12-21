@@ -1,4 +1,4 @@
-package pldag
+package lp
 
 import (
 	"testing"
@@ -63,7 +63,7 @@ func Test_NewSparseMatrixFromDense(t *testing.T) {
 	}
 }
 
-func Test_SparseMatrix_asDense(t *testing.T) {
+func Test_SparseMatrix_AsDense(t *testing.T) {
 	sparseMatrix := SparseMatrix{
 		rows:    []int{0, 0, 1},
 		columns: []int{0, 2, 1},
@@ -71,7 +71,7 @@ func Test_SparseMatrix_asDense(t *testing.T) {
 		shape:   Shape{2, 3},
 	}
 
-	got := sparseMatrix.asDense()
+	got := sparseMatrix.AsDense()
 
 	want := [][]int{
 		{1, 0, 2},
@@ -182,7 +182,7 @@ func Test_NewShape_givenNegativeRows_shouldReturnError(t *testing.T) {
 	assert.Error(t, err)
 }
 
-func Test_SparseMatrix_addRow(t *testing.T) {
+func Test_SparseMatrix_AddRow(t *testing.T) {
 	tests := []struct {
 		name         string
 		sparseMatrix SparseMatrix
@@ -266,7 +266,7 @@ func Test_SparseMatrix_addRow(t *testing.T) {
 		t.Run(tt.name, func(t *testing.T) {
 			sparseMatrix := tt.sparseMatrix
 
-			sparseMatrix.addRow(tt.row)
+			sparseMatrix.AddRow(tt.row)
 
 			assert.Equal(t, tt.want, sparseMatrix)
 		})

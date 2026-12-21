@@ -134,7 +134,7 @@ func TestModel_NewPolyhedron(t *testing.T) {
 	implyID, _ := model.SetImply("w", xorID)
 	_ = model.Assume(implyID)
 
-	lp, err := CreatePolyhedron(model.variables, model.constraints, model.assumeConstraints)
+	polyhedron, err := CreatePolyhedron(model.variables, model.constraints, model.assumeConstraints)
 	require.NoError(t, err)
 
 	expectedVector := []int{0, 1, 1, 2, 4, 0, 1, 1, 1, -1, 0, 0, -2, 1, -1, 0, -1}
@@ -158,9 +158,9 @@ func TestModel_NewPolyhedron(t *testing.T) {
 		{0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, -1},
 	}
 
-	actualMatrix := lp.aMatrix.asDense()
+	actualMatrix := polyhedron.A().AsDense()
 
-	assertEqual(t, expectedMatrix, actualMatrix, expectedVector, lp.bVector)
+	assertEqual(t, expectedMatrix, actualMatrix, expectedVector, polyhedron.B())
 }
 
 func TestModel_NewPolyhedron_withImpliesOr(t *testing.T) {
@@ -179,7 +179,7 @@ func TestModel_NewPolyhedron_withImpliesOr(t *testing.T) {
 	if err != nil {
 		assert.NoError(t, err)
 	}
-	lp, err := CreatePolyhedron(model.variables, model.constraints, model.assumeConstraints)
+	polyhedron, err := CreatePolyhedron(model.variables, model.constraints, model.assumeConstraints)
 	require.NoError(t, err)
 
 	expectedVector := []int{1, 1, 1, 0, -1, 0, -1}
@@ -193,9 +193,9 @@ func TestModel_NewPolyhedron_withImpliesOr(t *testing.T) {
 		{0, 0, 0, 0, 0, -1},
 	}
 
-	actualMatrix := lp.aMatrix.asDense()
+	actualMatrix := polyhedron.A().AsDense()
 
-	assertEqual(t, expectedMatrix, actualMatrix, expectedVector, lp.bVector)
+	assertEqual(t, expectedMatrix, actualMatrix, expectedVector, polyhedron.B())
 }
 
 func assertEqual(

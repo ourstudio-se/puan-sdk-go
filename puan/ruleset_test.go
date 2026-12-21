@@ -11,11 +11,12 @@ import (
 
 	"github.com/ourstudio-se/puan-sdk-go/internal/fake"
 	"github.com/ourstudio-se/puan-sdk-go/internal/pldag"
+	"github.com/ourstudio-se/puan-sdk-go/lp"
 	"github.com/ourstudio-se/puan-sdk-go/puanerror"
 )
 
 func Test_RuleSet_copy_shouldBeEqual(t *testing.T) {
-	polyhedron := pldag.NewFakePolyhedron()
+	polyhedron := fake.NewPolyhedron()
 	dependentVariables := fake.New[[]string]()
 	independentVariables := fake.New[[]string]()
 	selectableVariables := fake.New[[]string]()
@@ -35,7 +36,7 @@ func Test_RuleSet_copy_shouldBeEqual(t *testing.T) {
 }
 
 func Test_RuleSet_copy_givenChangeToCopy_shouldNotChangeOriginal(t *testing.T) {
-	polyhedron := pldag.NewFakePolyhedron()
+	polyhedron := fake.NewPolyhedron()
 
 	original := Ruleset{}
 	original.polyhedron = polyhedron
@@ -47,7 +48,7 @@ func Test_RuleSet_copy_givenChangeToCopy_shouldNotChangeOriginal(t *testing.T) {
 }
 
 func Test_RuleSet_copy_givenChangeToOriginal_shouldNotChangeCopy(t *testing.T) {
-	polyhedron := pldag.NewFakePolyhedron()
+	polyhedron := fake.NewPolyhedron()
 
 	original := Ruleset{}
 	original.polyhedron = polyhedron
@@ -59,13 +60,13 @@ func Test_RuleSet_copy_givenChangeToOriginal_shouldNotChangeCopy(t *testing.T) {
 }
 
 func Test_newRuleset_givenDependentVariablesAndColumnMismatch_shouldReturnError(t *testing.T) {
-	shape, err := pldag.NewShape(0, 1)
+	shape, err := lp.NewShape(0, 1)
 	require.NoError(t, err)
 
-	aMatrix, err := NewSparseMatrix(nil, nil, nil, shape)
+	aMatrix, err := lp.NewSparseMatrix(nil, nil, nil, shape)
 	require.NoError(t, err)
 
-	polyhedron, err := pldag.NewPolyhedron(aMatrix, nil)
+	polyhedron, err := lp.NewPolyhedron(aMatrix, nil)
 	require.NoError(t, err)
 
 	dependentVariables := []string{"x", "y"}
@@ -196,7 +197,7 @@ func Test_RuleSet_constraintExists_givenVariablesExists_shouldReturnTrue(
 ) {
 	constraint, _ := pldag.NewAtLeastConstraint([]string{uuid.New().String()}, 1)
 
-	polyhedron, err := pldag.NewPolyhedron(pldag.SparseMatrix{}, nil)
+	polyhedron, err := lp.NewPolyhedron(lp.SparseMatrix{}, nil)
 	require.NoError(t, err)
 
 	ruleset := Ruleset{}
@@ -266,7 +267,7 @@ func Test_RuleSet_setConstraint_shouldAddConstraintIDToVariables(t *testing.T) {
 	constraint, _ := pldag.NewAtLeastConstraint([]string{primitiveID}, 1)
 
 	ruleset := Ruleset{}
-	ruleset.polyhedron = &pldag.Polyhedron{}
+	ruleset.polyhedron = &lp.Polyhedron{}
 	ruleset.dependentVariables = []string{primitiveID}
 
 	err := ruleset.setConstraint(constraint)
@@ -280,7 +281,7 @@ func Test_RuleSet_setConstraint_shouldAddTwoRowsToPolyhedron(t *testing.T) {
 	constraint, _ := pldag.NewAtLeastConstraint([]string{primitiveID}, 1)
 
 	ruleset := Ruleset{}
-	ruleset.polyhedron = &pldag.Polyhedron{}
+	ruleset.polyhedron = &lp.Polyhedron{}
 	ruleset.dependentVariables = []string{primitiveID}
 
 	err := ruleset.setConstraint(constraint)
@@ -294,7 +295,7 @@ func Test_RuleSet_setConstraint_shouldAddTwoBiases(t *testing.T) {
 	constraint, _ := pldag.NewAtLeastConstraint([]string{primitiveID}, 1)
 
 	ruleset := Ruleset{}
-	ruleset.polyhedron = &pldag.Polyhedron{}
+	ruleset.polyhedron = &lp.Polyhedron{}
 	ruleset.dependentVariables = []string{primitiveID}
 
 	err := ruleset.setConstraint(constraint)
