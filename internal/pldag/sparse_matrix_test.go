@@ -80,6 +80,21 @@ func TestSparseMatrix_asDense(t *testing.T) {
 	assert.Equal(t, want, got)
 }
 
+func TestSparseMatrix_copy_shouldNotShareSlicesWithOriginal(t *testing.T) {
+	original := SparseMatrix{
+		rows:    []int{0},
+		columns: []int{1},
+		values:  []int{2},
+		shape:   Shape{1, 2},
+	}
+
+	sparseMatrixCopy := original.copy()
+
+	assert.NotSame(t, &original.rows[0], &sparseMatrixCopy.rows[0])
+	assert.NotSame(t, &original.columns[0], &sparseMatrixCopy.columns[0])
+	assert.NotSame(t, &original.values[0], &sparseMatrixCopy.values[0])
+}
+
 func TestNewSparseMatrix_givenValidEntries_shouldReturnNoError(t *testing.T) {
 	_, err := NewSparseMatrix([]int{0, 1}, []int{1, 0}, []int{1, 2}, Shape{2, 2})
 
@@ -155,4 +170,14 @@ func Test_allInRange_givenNegativeIndex_shouldReturnFalse(t *testing.T) {
 	got := allInRange([]int{-1, 0}, 3)
 
 	assert.False(t, got)
+}
+
+func Test_NewShape_givenNonNegativeCounts_shouldReturnNoError(t *testing.T) {
+	_, err := NewShape(0, 2)
+	assert.NoError(t, err)
+}
+
+func Test_NewShape_givenNegativeRows_shouldReturnError(t *testing.T) {
+	_, err := NewShape(-1, 2)
+	assert.Error(t, err)
 }

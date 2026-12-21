@@ -62,13 +62,13 @@ func validateSparseMatrix(rows, columns, values []int, shape Shape) error {
 }
 
 func allInRange(indices []int, size int) bool {
-	notInRange := !slices.ContainsFunc(
+	notInRange := func(i int) bool {
+		return i < 0 || i >= size
+	}
+	return !slices.ContainsFunc(
 		indices,
-		func(i int) bool {
-			return i < 0 || i >= size
-		},
+		notInRange,
 	)
-	return notInRange
 }
 
 func NewSparseMatrixFromDense(matrix [][]int) SparseMatrix {
@@ -143,11 +143,21 @@ func (s SparseMatrix) Shape() Shape {
 	return s.shape
 }
 
-func NewShape(rows, columns int) Shape {
+func NewShape(rows, columns int) (Shape, error) {
+	negativeInput := rows < 0 || columns < 0
+	if negativeInput {
+		return Shape{}, errors.Errorf(
+			"%w: number of rows and columns cannot be negative. Got rows=%d, columns=%d",
+			puanerror.InvalidArgument,
+			rows,
+			columns,
+		)
+	}
+
 	return Shape{
 		nrOfRows:    rows,
 		nrOfColumns: columns,
-	}
+	}, nil
 }
 
 func (s Shape) NrOfRows() int {

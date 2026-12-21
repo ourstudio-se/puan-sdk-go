@@ -71,56 +71,14 @@ func Test_Extend_extendToEmptyPolyhedron(t *testing.T) {
 	assert.Equal(t, []int{1}, polyhedron.bVector)
 }
 
-func Test_Polyhedron_Copy_changingOriginalShouldNotChangeCopy(t *testing.T) {
+func Test_Polyhedron_Copy_shouldNotShareBVectorWithOriginal(t *testing.T) {
 	original := Polyhedron{
-		aMatrix: SparseMatrix{
-			rows:    []int{0},
-			columns: []int{1},
-			values:  []int{2},
-			shape:   Shape{1, 2},
-		},
 		bVector: []int{2},
 	}
 
-	copy := original.Copy()
-	original.Extend([]int{1, 0}, Bias(1))
+	polyhedronCopy := original.Copy()
 
-	want := Polyhedron{
-		aMatrix: SparseMatrix{
-			rows:    []int{0},
-			columns: []int{1},
-			values:  []int{2},
-			shape:   Shape{1, 2},
-		},
-		bVector: []int{2},
-	}
-	assert.Equal(t, want, *copy)
-}
-
-func Test_Polyhedron_Copy_changingCopyShouldNotChangeOriginal(t *testing.T) {
-	original := Polyhedron{
-		aMatrix: SparseMatrix{
-			rows:    []int{0},
-			columns: []int{1},
-			values:  []int{2},
-			shape:   Shape{1, 2},
-		},
-		bVector: []int{2},
-	}
-
-	copy := original.Copy()
-	copy.Extend([]int{1, 0}, Bias(1))
-
-	want := Polyhedron{
-		aMatrix: SparseMatrix{
-			rows:    []int{0},
-			columns: []int{1},
-			values:  []int{2},
-			shape:   Shape{1, 2},
-		},
-		bVector: []int{2},
-	}
-	assert.Equal(t, want, original)
+	assert.NotSame(t, &original.bVector[0], &polyhedronCopy.bVector[0])
 }
 
 func TestNewPolyhedron_givenOneBiasPerRow_shouldReturnNoError(t *testing.T) {

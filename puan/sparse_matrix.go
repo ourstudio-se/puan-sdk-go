@@ -10,6 +10,6 @@ func NewSparseMatrix(rows, columns, values []int, shape Shape) (SparseMatrix, er
 
 type Shape = pldag.Shape
 
-func NewShape(nrOfRows, nrOfColumns int) Shape {
+func NewShape(nrOfRows, nrOfColumns int) (Shape, error) {
 	return pldag.NewShape(nrOfRows, nrOfColumns)
 }
