@@ -79,3 +79,80 @@ func TestSparseMatrix_asDense(t *testing.T) {
 	}
 	assert.Equal(t, want, got)
 }
+
+func TestNewSparseMatrix_givenValidEntries_shouldReturnNoError(t *testing.T) {
+	_, err := NewSparseMatrix([]int{0, 1}, []int{1, 0}, []int{1, 2}, Shape{2, 2})
+
+	assert.NoError(t, err)
+}
+
+func TestNewSparseMatrix_givenInvalidEntries_shouldReturnError(t *testing.T) {
+	tests := []struct {
+		name    string
+		rows    []int
+		columns []int
+		values  []int
+		shape   Shape
+	}{
+		{
+			name:    "mismatched row length",
+			rows:    []int{0, 1},
+			columns: []int{0},
+			values:  []int{1},
+			shape:   Shape{1, 2},
+		},
+		{
+			name:    "mismatched column length",
+			rows:    []int{0},
+			columns: []int{0, 1},
+			values:  []int{1},
+			shape:   Shape{1, 2},
+		},
+		{
+			name:    "mismatched value length",
+			rows:    []int{0},
+			columns: []int{0},
+			values:  []int{1, 2},
+			shape:   Shape{1, 2},
+		},
+		{
+			name:    "row index outside shape",
+			rows:    []int{1},
+			columns: []int{0},
+			values:  []int{1},
+			shape:   Shape{1, 1},
+		},
+		{
+			name:    "column index outside shape",
+			rows:    []int{0},
+			columns: []int{1},
+			values:  []int{1},
+			shape:   Shape{1, 1},
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			_, err := NewSparseMatrix(tt.rows, tt.columns, tt.values, tt.shape)
+
+			assert.Error(t, err)
+		})
+	}
+}
+
+func Test_allInRange_givenIndicesWithinSize_shouldReturnTrue(t *testing.T) {
+	got := allInRange([]int{0, 1, 2}, 3)
+
+	assert.True(t, got)
+}
+
+func Test_allInRange_givenIndexEqualToSize_shouldReturnFalse(t *testing.T) {
+	got := allInRange([]int{0, 3}, 3)
+
+	assert.False(t, got)
+}
+
+func Test_allInRange_givenNegativeIndex_shouldReturnFalse(t *testing.T) {
+	got := allInRange([]int{-1, 0}, 3)
+
+	assert.False(t, got)
+}

@@ -122,3 +122,19 @@ func Test_Polyhedron_Copy_changingCopyShouldNotChangeOriginal(t *testing.T) {
 	}
 	assert.Equal(t, want, original)
 }
+
+func TestNewPolyhedron_givenOneBiasPerRow_shouldReturnNoError(t *testing.T) {
+	aMatrix := SparseMatrix{shape: Shape{2, 1}}
+
+	_, err := NewPolyhedron(aMatrix, []int{1, 2})
+
+	assert.NoError(t, err)
+}
+
+func TestNewPolyhedron_givenFewerBiasesThanRows_shouldReturnError(t *testing.T) {
+	aMatrix := SparseMatrix{shape: Shape{2, 1}}
+
+	_, err := NewPolyhedron(aMatrix, []int{1})
+
+	assert.Error(t, err)
+}

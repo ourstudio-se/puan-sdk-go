@@ -43,7 +43,7 @@ func newSolveRequest(
 	variableIDs []string,
 	objectives ...Objective,
 ) SolveRequest {
-	A := toSparseMatrix(polyhedron.A())
+	A := toSparseMatrixPayload(polyhedron.A())
 	b := polyhedron.B()
 	variables := toBooleanVariables(variableIDs)
 

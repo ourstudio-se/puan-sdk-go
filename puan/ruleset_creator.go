@@ -293,11 +293,14 @@ func (c *RulesetCreator) Create() (Ruleset, error) {
 		},
 	)
 
-	polyhedron := pldag.CreatePolyhedron(
+	polyhedron, err := pldag.CreatePolyhedron(
 		sortedDependentVariables,
 		sortedConstraints,
 		c.model.AssumedConstraints(),
 	)
+	if err != nil {
+		return Ruleset{}, err
+	}
 
 	return newRuleset(
 		polyhedron,

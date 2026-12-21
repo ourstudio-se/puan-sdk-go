@@ -18,3 +18,18 @@ func NewFakeSparseMatrix() SparseMatrix {
 
 	return NewSparseMatrixFromDense(matrix)
 }
+
+func NewFakePolyhedron() *Polyhedron {
+	aMatrix := NewFakeSparseMatrix()
+	bVector := fake.New[[]int](
+		func(oo *options.Options) {
+			oo.RandomMinSliceSize = aMatrix.shape.nrOfRows
+			oo.RandomMaxSliceSize = aMatrix.shape.nrOfRows
+		},
+	)
+
+	return &Polyhedron{
+		aMatrix: aMatrix,
+		bVector: bVector,
+	}
+}

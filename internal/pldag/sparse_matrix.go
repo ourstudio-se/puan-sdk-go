@@ -1,6 +1,12 @@
 package pldag
 
-import "slices"
+import (
+	"slices"
+
+	"github.com/go-errors/errors"
+
+	"github.com/ourstudio-se/puan-sdk-go/puanerror"
+)
 
 type SparseMatrix struct {
 	rows    []int
@@ -13,13 +19,56 @@ type Shape struct {
 	nrOfRows, nrOfColumns int
 }
 
-func NewSparseMatrix(rows, columns, values []int, shape Shape) SparseMatrix {
+func NewSparseMatrix(rows, columns, values []int, shape Shape) (SparseMatrix, error) {
+	err := validateSparseMatrix(rows, columns, values, shape)
+	if err != nil {
+		return SparseMatrix{}, err
+	}
+
 	return SparseMatrix{
 		rows:    rows,
 		columns: columns,
 		values:  values,
 		shape:   shape,
+	}, nil
+}
+
+func validateSparseMatrix(rows, columns, values []int, shape Shape) error {
+	sameLength := len(rows) == len(columns) && len(rows) == len(values)
+	if !sameLength {
+		return errors.Errorf(
+			"%w: rows, columns and values must have the same length",
+			puanerror.InvalidArgument,
+		)
 	}
+
+	rowsInShape := allInRange(rows, shape.nrOfRows)
+	if !rowsInShape {
+		return errors.Errorf(
+			"%w: row indices must be within the number of rows",
+			puanerror.InvalidArgument,
+		)
+	}
+
+	columnsInShape := allInRange(columns, shape.nrOfColumns)
+	if !columnsInShape {
+		return errors.Errorf(
+			"%w: column indices must be within the number of columns",
+			puanerror.InvalidArgument,
+		)
+	}
+
+	return nil
+}
+
+func allInRange(indices []int, size int) bool {
+	notInRange := !slices.ContainsFunc(
+		indices,
+		func(i int) bool {
+			return i < 0 || i >= size
+		},
+	)
+	return notInRange
 }
 
 func NewSparseMatrixFromDense(matrix [][]int) SparseMatrix {
@@ -57,7 +106,12 @@ func (s SparseMatrix) copy() SparseMatrix {
 	columns := slices.Clone(s.columns)
 	values := slices.Clone(s.values)
 
-	return NewSparseMatrix(rows, columns, values, s.shape)
+	return SparseMatrix{
+		rows:    rows,
+		columns: columns,
+		values:  values,
+		shape:   s.shape,
+	}
 }
 
 func (s SparseMatrix) asDense() [][]int {

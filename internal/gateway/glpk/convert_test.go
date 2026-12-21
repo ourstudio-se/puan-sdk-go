@@ -98,20 +98,10 @@ func Test_solutionResponse_getManySolutions_givenMismatchedCount_shouldReturnErr
 	assert.Error(t, err)
 }
 
-func Test_toSparseMatrix(t *testing.T) {
-	shape := pldag.NewShape(
-		fake.New[int](),
-		fake.New[int](),
-	)
+func Test_toSparseMatrixPayload(t *testing.T) {
+	entity := pldag.NewFakeSparseMatrix()
 
-	entity := pldag.NewSparseMatrix(
-		fake.New[[]int](),
-		fake.New[[]int](),
-		fake.New[[]int](),
-		shape,
-	)
-
-	sparseMatrix := toSparseMatrix(entity)
+	sparseMatrix := toSparseMatrixPayload(entity)
 
 	assert.Equal(t, entity.Rows(), sparseMatrix.Rows)
 	assert.Equal(t, entity.Columns(), sparseMatrix.Cols)

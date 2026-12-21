@@ -32,7 +32,11 @@ func HydrateRuleSet(
 	preferredVariables []string,
 	periodVariables TimeBoundVariables,
 ) (Ruleset, error) {
-	polyhedron := pldag.NewPolyhedron(aMatrix, bVector)
+	polyhedron, err := pldag.NewPolyhedron(aMatrix, bVector)
+	if err != nil {
+		return Ruleset{}, err
+	}
+
 	return newRuleset(
 		polyhedron,
 		selectableVariables,
@@ -54,6 +58,15 @@ func newRuleset(
 	if polyhedron == nil {
 		return Ruleset{}, errors.Errorf(
 			"%w: polyhedron cannot be nil",
+			puanerror.InvalidArgument,
+		)
+	}
+
+	oneColumnPerDependentVariable :=
+		polyhedron.A().Shape().NrOfColumns() == len(dependentVariables)
+	if !oneColumnPerDependentVariable {
+		return Ruleset{}, errors.Errorf(
+			"%w: polyhedron must have one column per dependent variable",
 			puanerror.InvalidArgument,
 		)
 	}

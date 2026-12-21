@@ -6,11 +6,14 @@ import (
 	"github.com/ourstudio-se/puan-sdk-go/internal/pldag"
 	"github.com/ourstudio-se/puan-sdk-go/internal/weights"
 	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 )
 
 func Test_NewMultiWeightSolverQuery(t *testing.T) {
 	aMatrix := pldag.NewSparseMatrixFromDense([][]int{{1}})
-	polyhedron := pldag.NewPolyhedron(aMatrix, []int{1})
+	polyhedron, err := pldag.NewPolyhedron(aMatrix, []int{1})
+	require.NoError(t, err)
+
 	variables := []string{"x", "y"}
 	weightGroups := []weights.Weights{
 		{"x": 1, "y": 2},

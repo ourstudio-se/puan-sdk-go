@@ -255,7 +255,7 @@ func CreatePolyhedron(
 	variables []string,
 	constraints Constraints,
 	assumeConstraints AuxiliaryConstraints,
-) *Polyhedron {
+) (*Polyhedron, error) {
 	var aMatrix [][]int
 	var bVector []int
 
