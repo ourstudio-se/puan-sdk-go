@@ -36,30 +36,5 @@ func (p *Polyhedron) Extend(row []int, bias Bias) {
 }
 
 func (p *Polyhedron) SparseMatrix() SparseMatrix {
-	var row []int
-	var column []int
-	var value []int
-
-	for rowIndex := range p.aMatrix {
-		for columIndex := range p.aMatrix[rowIndex] {
-			if p.aMatrix[rowIndex][columIndex] != 0 {
-				row = append(row, rowIndex)
-				column = append(column, columIndex)
-				value = append(value, p.aMatrix[rowIndex][columIndex])
-			}
-		}
-	}
-
-	return NewSparseMatrix(row, column, value, p.shape())
-}
-
-func (p *Polyhedron) shape() Shape {
-	if len(p.aMatrix) == 0 {
-		return Shape{}
-	}
-
-	nrOfRows := len(p.aMatrix)
-	nrOfColumns := len(p.aMatrix[0])
-
-	return NewShape(nrOfRows, nrOfColumns)
+	return NewSparseMatrixFromDense(p.aMatrix)
 }
