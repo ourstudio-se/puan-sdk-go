@@ -156,7 +156,9 @@ func TestModel_NewPolyhedron(t *testing.T) {
 		{0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, -1},
 	}
 
-	assertEqual(t, expectedMatrix, lp.aMatrix, expectedVector, lp.bVector)
+	actualMatrix := lp.aMatrix.asDense()
+
+	assertEqual(t, expectedMatrix, actualMatrix, expectedVector, lp.bVector)
 }
 
 func TestModel_NewPolyhedron_withImpliesOr(t *testing.T) {
@@ -188,7 +190,9 @@ func TestModel_NewPolyhedron_withImpliesOr(t *testing.T) {
 		{0, 0, 0, 0, 0, -1},
 	}
 
-	assertEqual(t, expectedMatrix, lp.aMatrix, expectedVector, lp.bVector)
+	actualMatrix := lp.aMatrix.asDense()
+
+	assertEqual(t, expectedMatrix, actualMatrix, expectedVector, lp.bVector)
 }
 
 func assertEqual(

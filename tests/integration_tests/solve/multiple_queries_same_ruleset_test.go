@@ -11,7 +11,7 @@ import (
 
 func Test_multipleQueries_shouldNotChangeRuleset(t *testing.T) {
 	ruleset, startTime := multipleQueriesWithSameRulesetSetup()
-	initialShape := ruleset.Polyhedron().SparseMatrix().Shape()
+	initialShape := ruleset.Polyhedron().A().Shape()
 
 	// query 1
 	from := startTime.Add(45 * time.Minute)
@@ -20,7 +20,7 @@ func Test_multipleQueries_shouldNotChangeRuleset(t *testing.T) {
 	assert.NoError(t, err)
 	// passed periods should not change the initial ruleset
 	// as it introduce additional constraints.
-	assert.Equal(t, initialShape, ruleset.Polyhedron().SparseMatrix().Shape())
+	assert.Equal(t, initialShape, ruleset.Polyhedron().A().Shape())
 
 	// query 2
 	selection := puan.NewSelectionBuilder("x").
@@ -35,7 +35,7 @@ func Test_multipleQueries_shouldNotChangeRuleset(t *testing.T) {
 	assert.NoError(t, err)
 	// selections should not change the initial ruleset
 	// as composite selections introduce additional constraints.
-	assert.Equal(t, initialShape, ruleset.Polyhedron().SparseMatrix().Shape())
+	assert.Equal(t, initialShape, ruleset.Polyhedron().A().Shape())
 }
 
 func multipleQueriesWithSameRulesetSetup() (puan.Ruleset, time.Time) {

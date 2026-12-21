@@ -270,7 +270,9 @@ func CreatePolyhedron(
 		bVector = append(bVector, bias)
 	}
 
-	return NewPolyhedron(aMatrix, bVector)
+	sparseMatrix := NewSparseMatrixFromDense(aMatrix)
+
+	return NewPolyhedron(sparseMatrix, bVector)
 }
 
 func (m *Model) PrimitiveVariables() []string {

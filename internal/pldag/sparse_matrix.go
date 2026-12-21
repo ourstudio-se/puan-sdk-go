@@ -1,5 +1,7 @@
 package pldag
 
+import "slices"
+
 type SparseMatrix struct {
 	rows    []int
 	columns []int
@@ -21,34 +23,54 @@ func NewSparseMatrix(rows, columns, values []int, shape Shape) SparseMatrix {
 }
 
 func NewSparseMatrixFromDense(matrix [][]int) SparseMatrix {
-	var row []int
-	var column []int
-	var value []int
-
-	for rowIndex := range matrix {
-		for columIndex := range matrix[rowIndex] {
-			if matrix[rowIndex][columIndex] != 0 {
-				row = append(row, rowIndex)
-				column = append(column, columIndex)
-				value = append(value, matrix[rowIndex][columIndex])
-			}
-		}
+	sparseMatrix := SparseMatrix{}
+	for _, row := range matrix {
+		sparseMatrix.addRow(row)
 	}
 
-	shape := newShapeFromDenseMatrix(matrix)
-
-	return NewSparseMatrix(row, column, value, shape)
+	return sparseMatrix
 }
 
-func newShapeFromDenseMatrix(matrix [][]int) Shape {
-	if len(matrix) == 0 {
-		return Shape{}
+func (s *SparseMatrix) addRow(row []int) {
+	rowIndex := s.shape.nrOfRows
+	for columnIndex, value := range row {
+		isZero := value == 0
+		if isZero {
+			continue
+		}
+
+		s.rows = append(s.rows, rowIndex)
+		s.columns = append(s.columns, columnIndex)
+		s.values = append(s.values, value)
 	}
 
-	nrOfRows := len(matrix)
-	nrOfColumns := len(matrix[0])
+	s.shape.nrOfRows++
+	s.shape.nrOfColumns = max(s.shape.nrOfColumns, len(row))
+}
 
-	return NewShape(nrOfRows, nrOfColumns)
+func (s *SparseMatrix) addEmptyColumn() {
+	s.shape.nrOfColumns++
+}
+
+func (s SparseMatrix) copy() SparseMatrix {
+	rows := slices.Clone(s.rows)
+	columns := slices.Clone(s.columns)
+	values := slices.Clone(s.values)
+
+	return NewSparseMatrix(rows, columns, values, s.shape)
+}
+
+func (s SparseMatrix) asDense() [][]int {
+	dense := make([][]int, s.shape.nrOfRows)
+	for i := range dense {
+		dense[i] = make([]int, s.shape.nrOfColumns)
+	}
+
+	for i, value := range s.values {
+		dense[s.rows[i]][s.columns[i]] = value
+	}
+
+	return dense
 }
 
 func (s SparseMatrix) Rows() []int {

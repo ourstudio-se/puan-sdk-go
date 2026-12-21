@@ -9,7 +9,8 @@ import (
 )
 
 func Test_NewMultiWeightSolverQuery(t *testing.T) {
-	polyhedron := pldag.NewPolyhedron([][]int{{1}}, []int{1})
+	aMatrix := pldag.NewSparseMatrixFromDense([][]int{{1}})
+	polyhedron := pldag.NewPolyhedron(aMatrix, []int{1})
 	variables := []string{"x", "y"}
 	weightGroups := []weights.Weights{
 		{"x": 1, "y": 2},

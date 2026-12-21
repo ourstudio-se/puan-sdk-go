@@ -14,7 +14,7 @@ import (
 )
 
 func Test_RuleSet_copy_shouldBeEqual(t *testing.T) {
-	aMatrix := fake.New[[][]int]()
+	aMatrix := pldag.NewFakeSparseMatrix()
 	bVector := fake.New[[]int]()
 	polyhedron := pldag.NewPolyhedron(aMatrix, bVector)
 	dependentVariables := fake.New[[]string]()
@@ -36,7 +36,7 @@ func Test_RuleSet_copy_shouldBeEqual(t *testing.T) {
 }
 
 func Test_RuleSet_copy_givenChangeToCopy_shouldNotChangeOriginal(t *testing.T) {
-	aMatrix := fake.New[[][]int]()
+	aMatrix := pldag.NewFakeSparseMatrix()
 	bVector := fake.New[[]int]()
 	polyhedron := pldag.NewPolyhedron(aMatrix, bVector)
 
@@ -50,7 +50,7 @@ func Test_RuleSet_copy_givenChangeToCopy_shouldNotChangeOriginal(t *testing.T) {
 }
 
 func Test_RuleSet_copy_givenChangeToOriginal_shouldNotChangeCopy(t *testing.T) {
-	aMatrix := fake.New[[][]int]()
+	aMatrix := pldag.NewFakeSparseMatrix()
 	bVector := fake.New[[]int]()
 	polyhedron := pldag.NewPolyhedron(aMatrix, bVector)
 
@@ -151,8 +151,9 @@ func Test_RuleSet_setCompositeSelectionConstraint_givenConstraintDoesNotExist_sh
 	assert.NoError(t, err)
 	assert.Len(t, ruleset.dependentVariables, 5)
 	assert.Len(t, ruleset.polyhedron.B(), 6)
-	assert.Len(t, ruleset.polyhedron.A(), 6)
-	assert.Len(t, ruleset.polyhedron.A()[0], 5)
+	shape := ruleset.polyhedron.A().Shape()
+	assert.Equal(t, 6, shape.NrOfRows())
+	assert.Equal(t, 5, shape.NrOfColumns())
 }
 
 func Test_RuleSet_setCompositeSelectionConstraint_givenConstraintExists_shouldNotSetNewConstraint(
@@ -184,7 +185,7 @@ func Test_RuleSet_constraintExists_givenVariablesExists_shouldReturnTrue(
 	constraint, _ := pldag.NewAtLeastConstraint([]string{uuid.New().String()}, 1)
 
 	ruleset := Ruleset{}
-	ruleset.polyhedron = pldag.NewPolyhedron(nil, nil)
+	ruleset.polyhedron = pldag.NewPolyhedron(pldag.SparseMatrix{}, nil)
 	ruleset.dependentVariables = []string{constraint.ID()}
 
 	got := ruleset.constraintExists(constraint)
@@ -250,13 +251,14 @@ func Test_RuleSet_setConstraint_shouldAddColumnOnExistingRows(t *testing.T) {
 	constraint, _ := pldag.NewAtLeastConstraint([]string{primitiveID}, 1)
 
 	ruleset := Ruleset{}
-	ruleset.polyhedron = pldag.NewPolyhedron(nil, nil)
+	aMatrix := pldag.NewSparseMatrix(nil, nil, nil, pldag.NewShape(0, 1))
+	ruleset.polyhedron = pldag.NewPolyhedron(aMatrix, nil)
 	ruleset.dependentVariables = []string{primitiveID}
 
 	err := ruleset.setConstraint(constraint)
 
 	assert.NoError(t, err)
-	assert.Len(t, ruleset.polyhedron.A()[0], 2)
+	assert.Equal(t, 2, ruleset.polyhedron.A().Shape().NrOfColumns())
 }
 
 func Test_RuleSet_setConstraint_shouldAddConstraintIDToVariables(t *testing.T) {
@@ -264,7 +266,8 @@ func Test_RuleSet_setConstraint_shouldAddConstraintIDToVariables(t *testing.T) {
 	constraint, _ := pldag.NewAtLeastConstraint([]string{primitiveID}, 1)
 
 	ruleset := Ruleset{}
-	ruleset.polyhedron = pldag.NewPolyhedron(nil, nil)
+	aMatrix := pldag.NewSparseMatrix(nil, nil, nil, pldag.NewShape(0, 1))
+	ruleset.polyhedron = pldag.NewPolyhedron(aMatrix, nil)
 	ruleset.dependentVariables = []string{primitiveID}
 
 	err := ruleset.setConstraint(constraint)
@@ -278,13 +281,14 @@ func Test_RuleSet_setConstraint_shouldAddTwoRowsToPolyhedron(t *testing.T) {
 	constraint, _ := pldag.NewAtLeastConstraint([]string{primitiveID}, 1)
 
 	ruleset := Ruleset{}
-	ruleset.polyhedron = pldag.NewPolyhedron(nil, nil)
+	aMatrix := pldag.NewSparseMatrix(nil, nil, nil, pldag.NewShape(0, 1))
+	ruleset.polyhedron = pldag.NewPolyhedron(aMatrix, nil)
 	ruleset.dependentVariables = []string{primitiveID}
 
 	err := ruleset.setConstraint(constraint)
 
 	assert.NoError(t, err)
-	assert.Len(t, ruleset.polyhedron.A(), 2)
+	assert.Equal(t, 2, ruleset.polyhedron.A().Shape().NrOfRows())
 }
 
 func Test_RuleSet_setConstraint_shouldAddTwoBiases(t *testing.T) {
@@ -292,7 +296,8 @@ func Test_RuleSet_setConstraint_shouldAddTwoBiases(t *testing.T) {
 	constraint, _ := pldag.NewAtLeastConstraint([]string{primitiveID}, 1)
 
 	ruleset := Ruleset{}
-	ruleset.polyhedron = pldag.NewPolyhedron(nil, nil)
+	aMatrix := pldag.NewSparseMatrix(nil, nil, nil, pldag.NewShape(0, 1))
+	ruleset.polyhedron = pldag.NewPolyhedron(aMatrix, nil)
 	ruleset.dependentVariables = []string{primitiveID}
 
 	err := ruleset.setConstraint(constraint)

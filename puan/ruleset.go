@@ -32,7 +32,8 @@ func HydrateRuleSet(
 	preferredVariables []string,
 	periodVariables TimeBoundVariables,
 ) (Ruleset, error) {
-	polyhedron := pldag.NewPolyhedron(aMatrix, bVector)
+	sparseMatrix := pldag.NewSparseMatrixFromDense(aMatrix)
+	polyhedron := pldag.NewPolyhedron(sparseMatrix, bVector)
 	return newRuleset(
 		polyhedron,
 		selectableVariables,
@@ -195,17 +196,7 @@ func (r *Ruleset) FindPeriodInSolution(solution Solution) (Period, error) {
 }
 
 func (r *Ruleset) copy() Ruleset {
-	aMatrix := r.polyhedron.A()
-	aMatrixCopy := make([][]int, len(r.polyhedron.A()))
-	for i := range aMatrix {
-		aMatrixCopy[i] = make([]int, len(aMatrix[i]))
-		copy(aMatrixCopy[i], aMatrix[i])
-	}
-
-	bVector := make([]int, len(r.polyhedron.B()))
-	copy(bVector, r.polyhedron.B())
-
-	polyhedron := pldag.NewPolyhedron(aMatrixCopy, bVector)
+	polyhedron := r.polyhedron.Copy()
 
 	dependantVariableIDs := make([]string, len(r.dependentVariables))
 	copy(dependantVariableIDs, r.dependentVariables)

@@ -11,7 +11,7 @@ import (
 )
 
 func Test_newSolveRequest(t *testing.T) {
-	aMatrix := [][]int{{1, 2}, {3, 4}}
+	aMatrix := pldag.NewSparseMatrixFromDense([][]int{{1, 2}, {3, 4}})
 	bVector := fake.New[[]int]()
 	polyhedron := pldag.NewPolyhedron(aMatrix, bVector)
 	variableIDs := []string{"x", "y"}
@@ -41,7 +41,7 @@ func Test_newSolveRequest(t *testing.T) {
 }
 
 func Test_newSolveRequestFromQuery_givenQuery_shouldReturnSolveRequest(t *testing.T) {
-	aMatrix := [][]int{{1, 2}, {3, 4}}
+	aMatrix := pldag.NewSparseMatrixFromDense([][]int{{1, 2}, {3, 4}})
 	bVector := fake.New[[]int]()
 	polyhedron := pldag.NewPolyhedron(aMatrix, bVector)
 	variableIDs := []string{"x", "y"}
@@ -79,7 +79,7 @@ func Test_newSolveRequestFromQuery_givenQuery_shouldReturnSolveRequest(t *testin
 }
 
 func Test_newSolveRequestFromMultiQuery(t *testing.T) {
-	aMatrix := [][]int{{1, 2}, {3, 4}}
+	aMatrix := pldag.NewSparseMatrixFromDense([][]int{{1, 2}, {3, 4}})
 	bVector := fake.New[[]int]()
 	polyhedron := pldag.NewPolyhedron(aMatrix, bVector)
 	variableIDs := []string{"x", "y"}
