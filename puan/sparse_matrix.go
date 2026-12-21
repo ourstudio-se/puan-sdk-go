@@ -13,3 +13,7 @@ type Shape = pldag.Shape
 func NewShape(nrOfRows, nrOfColumns int) (Shape, error) {
 	return pldag.NewShape(nrOfRows, nrOfColumns)
 }
+
+func NewSparseMatrixFromDense(dense [][]int) SparseMatrix {
+	return pldag.NewSparseMatrixFromDense(dense)
+}
