@@ -260,6 +260,7 @@ func CreatePolyhedron(
 	var bVector []int
 
 	constraintsWithSupport := toAuxiliaryConstraintsWithSupport(constraints)
+
 	var constraintsInMatrix AuxiliaryConstraints
 	constraintsInMatrix = append(constraintsInMatrix, constraintsWithSupport...)
 	constraintsInMatrix = append(constraintsInMatrix, assumeConstraints...)

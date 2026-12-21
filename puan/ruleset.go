@@ -210,20 +210,11 @@ func (r *Ruleset) FindPeriodInSolution(solution Solution) (Period, error) {
 func (r *Ruleset) copy() Ruleset {
 	polyhedron := r.polyhedron.Copy()
 
-	dependantVariableIDs := make([]string, len(r.dependentVariables))
-	copy(dependantVariableIDs, r.dependentVariables)
-
-	independentVariablesIDs := make([]string, len(r.independentVariables))
-	copy(independentVariablesIDs, r.independentVariables)
-
-	selectableVariables := make([]string, len(r.selectableVariables))
-	copy(selectableVariables, r.selectableVariables)
-
-	preferredIDs := make([]string, len(r.preferredVariables))
-	copy(preferredIDs, r.preferredVariables)
-
-	periodVariables := make([]TimeBoundVariable, len(r.periodVariables))
-	copy(periodVariables, r.periodVariables)
+	dependantVariableIDs := slices.Clone(r.dependentVariables)
+	independentVariablesIDs := slices.Clone(r.independentVariables)
+	selectableVariables := slices.Clone(r.selectableVariables)
+	preferredIDs := slices.Clone(r.preferredVariables)
+	periodVariables := slices.Clone(r.periodVariables)
 
 	return Ruleset{
 		polyhedron:           polyhedron,

@@ -36,10 +36,6 @@ func (p *Polyhedron) B() []int {
 	return p.bVector
 }
 
-func (p *Polyhedron) IsEmpty() bool {
-	return p.aMatrix.shape.nrOfRows == 0
-}
-
 func (p *Polyhedron) AddEmptyColumn() {
 	p.aMatrix.addEmptyColumn()
 }
