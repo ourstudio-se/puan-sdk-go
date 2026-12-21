@@ -81,7 +81,7 @@ func Test_Polyhedron_Copy_shouldNotShareBVectorWithOriginal(t *testing.T) {
 	assert.NotSame(t, &original.bVector[0], &polyhedronCopy.bVector[0])
 }
 
-func TestNewPolyhedron_givenOneBiasPerRow_shouldReturnNoError(t *testing.T) {
+func Test_NewPolyhedron_givenOneBiasPerRow_shouldReturnNoError(t *testing.T) {
 	aMatrix := SparseMatrix{shape: Shape{2, 1}}
 
 	_, err := NewPolyhedron(aMatrix, []int{1, 2})
@@ -89,7 +89,7 @@ func TestNewPolyhedron_givenOneBiasPerRow_shouldReturnNoError(t *testing.T) {
 	assert.NoError(t, err)
 }
 
-func TestNewPolyhedron_givenFewerBiasesThanRows_shouldReturnError(t *testing.T) {
+func Test_NewPolyhedron_givenFewerBiasesThanRows_shouldReturnError(t *testing.T) {
 	aMatrix := SparseMatrix{shape: Shape{2, 1}}
 
 	_, err := NewPolyhedron(aMatrix, []int{1})

@@ -63,7 +63,7 @@ func Test_NewSparseMatrixFromDense(t *testing.T) {
 	}
 }
 
-func TestSparseMatrix_asDense(t *testing.T) {
+func Test_SparseMatrix_asDense(t *testing.T) {
 	sparseMatrix := SparseMatrix{
 		rows:    []int{0, 0, 1},
 		columns: []int{0, 2, 1},
@@ -80,7 +80,7 @@ func TestSparseMatrix_asDense(t *testing.T) {
 	assert.Equal(t, want, got)
 }
 
-func TestSparseMatrix_copy_shouldNotShareSlicesWithOriginal(t *testing.T) {
+func Test_SparseMatrix_copy_shouldNotShareSlicesWithOriginal(t *testing.T) {
 	original := SparseMatrix{
 		rows:    []int{0},
 		columns: []int{1},
@@ -95,13 +95,13 @@ func TestSparseMatrix_copy_shouldNotShareSlicesWithOriginal(t *testing.T) {
 	assert.NotSame(t, &original.values[0], &sparseMatrixCopy.values[0])
 }
 
-func TestNewSparseMatrix_givenValidEntries_shouldReturnNoError(t *testing.T) {
+func Test_NewSparseMatrix_givenValidEntries_shouldReturnNoError(t *testing.T) {
 	_, err := NewSparseMatrix([]int{0, 1}, []int{1, 0}, []int{1, 2}, Shape{2, 2})
 
 	assert.NoError(t, err)
 }
 
-func TestNewSparseMatrix_givenInvalidEntries_shouldReturnError(t *testing.T) {
+func Test_NewSparseMatrix_givenInvalidEntries_shouldReturnError(t *testing.T) {
 	tests := []struct {
 		name    string
 		rows    []int
@@ -180,4 +180,95 @@ func Test_NewShape_givenNonNegativeCounts_shouldReturnNoError(t *testing.T) {
 func Test_NewShape_givenNegativeRows_shouldReturnError(t *testing.T) {
 	_, err := NewShape(-1, 2)
 	assert.Error(t, err)
+}
+
+func Test_SparseMatrix_addRow(t *testing.T) {
+	tests := []struct {
+		name         string
+		sparseMatrix SparseMatrix
+		row          []int
+		want         SparseMatrix
+	}{
+		{
+			name:         "empty row to empty matrix",
+			sparseMatrix: SparseMatrix{},
+			row:          []int{},
+			want: SparseMatrix{
+				shape: Shape{1, 0},
+			},
+		},
+		{
+			name:         "zero row to empty matrix",
+			sparseMatrix: SparseMatrix{},
+			row:          []int{0, 0},
+			want: SparseMatrix{
+				shape: Shape{1, 2},
+			},
+		},
+		{
+			name:         "row with positive and negative values to empty matrix",
+			sparseMatrix: SparseMatrix{},
+			row:          []int{1, 0, -2},
+			want: SparseMatrix{
+				rows:    []int{0, 0},
+				columns: []int{0, 2},
+				values:  []int{1, -2},
+				shape:   Shape{1, 3},
+			},
+		},
+		{
+			name: "row to matrix with rows",
+			sparseMatrix: SparseMatrix{
+				rows:    []int{0},
+				columns: []int{1},
+				values:  []int{3},
+				shape:   Shape{1, 2},
+			},
+			row: []int{4, 0},
+			want: SparseMatrix{
+				rows:    []int{0, 1},
+				columns: []int{1, 0},
+				values:  []int{3, 4},
+				shape:   Shape{2, 2},
+			},
+		},
+		{
+			name: "row shorter than number of columns",
+			sparseMatrix: SparseMatrix{
+				shape: Shape{0, 3},
+			},
+			row: []int{5},
+			want: SparseMatrix{
+				rows:    []int{0},
+				columns: []int{0},
+				values:  []int{5},
+				shape:   Shape{1, 3},
+			},
+		},
+		{
+			name: "row longer than number of columns",
+			sparseMatrix: SparseMatrix{
+				rows:    []int{0},
+				columns: []int{0},
+				values:  []int{1},
+				shape:   Shape{1, 1},
+			},
+			row: []int{0, 0, 6},
+			want: SparseMatrix{
+				rows:    []int{0, 1},
+				columns: []int{0, 2},
+				values:  []int{1, 6},
+				shape:   Shape{2, 3},
+			},
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			sparseMatrix := tt.sparseMatrix
+
+			sparseMatrix.addRow(tt.row)
+
+			assert.Equal(t, tt.want, sparseMatrix)
+		})
+	}
 }

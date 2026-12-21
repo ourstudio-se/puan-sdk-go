@@ -121,7 +121,9 @@ func (s SparseMatrix) asDense() [][]int {
 	}
 
 	for i, value := range s.values {
-		dense[s.rows[i]][s.columns[i]] = value
+		row := s.rows[i]
+		column := s.columns[i]
+		dense[row][column] = value
 	}
 
 	return dense
