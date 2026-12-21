@@ -256,7 +256,7 @@ func CreatePolyhedron(
 	constraints Constraints,
 	assumeConstraints AuxiliaryConstraints,
 ) (*Polyhedron, error) {
-	var aMatrix [][]int
+	aMatrix := SparseMatrix{}
 	var bVector []int
 
 	constraintsWithSupport := toAuxiliaryConstraintsWithSupport(constraints)
@@ -266,14 +266,13 @@ func CreatePolyhedron(
 	constraintsInMatrix = append(constraintsInMatrix, assumeConstraints...)
 	for _, c := range constraintsInMatrix {
 		row := c.asMatrixRow(variables)
+		aMatrix.addRow(row)
+
 		bias := int(c.bias)
-		aMatrix = append(aMatrix, row)
 		bVector = append(bVector, bias)
 	}
 
-	sparseMatrix := NewSparseMatrixFromDense(aMatrix)
-
-	return NewPolyhedron(sparseMatrix, bVector)
+	return NewPolyhedron(aMatrix, bVector)
 }
 
 func (m *Model) PrimitiveVariables() []string {
