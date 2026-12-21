@@ -1,0 +1,15 @@
+package puan
+
+import "github.com/ourstudio-se/puan-sdk-go/internal/pldag"
+
+type SparseMatrix = pldag.SparseMatrix
+
+func NewSparseMatrix(rows, columns, values []int, shape Shape) SparseMatrix {
+	return pldag.NewSparseMatrix(rows, columns, values, shape)
+}
+
+type Shape = pldag.Shape
+
+func NewShape(nrOfRows, nrOfColumns int) Shape {
+	return pldag.NewShape(nrOfRows, nrOfColumns)
+}

@@ -24,7 +24,7 @@ type Ruleset struct {
 // For when creating a rule set from a serialized representation
 // When setting up new rule sets, use RulesetCreator instead
 func HydrateRuleSet(
-	aMatrix [][]int,
+	aMatrix SparseMatrix,
 	bVector []int,
 	dependentVariables []string,
 	independentVariables []string,
@@ -32,8 +32,7 @@ func HydrateRuleSet(
 	preferredVariables []string,
 	periodVariables TimeBoundVariables,
 ) (Ruleset, error) {
-	sparseMatrix := pldag.NewSparseMatrixFromDense(aMatrix)
-	polyhedron := pldag.NewPolyhedron(sparseMatrix, bVector)
+	polyhedron := pldag.NewPolyhedron(aMatrix, bVector)
 	return newRuleset(
 		polyhedron,
 		selectableVariables,

@@ -251,7 +251,7 @@ func Test_RuleSet_setConstraint_shouldAddColumnOnExistingRows(t *testing.T) {
 	constraint, _ := pldag.NewAtLeastConstraint([]string{primitiveID}, 1)
 
 	ruleset := Ruleset{}
-	aMatrix := pldag.NewSparseMatrix(nil, nil, nil, pldag.NewShape(0, 1))
+	aMatrix := NewSparseMatrix(nil, nil, nil, pldag.NewShape(0, 1))
 	ruleset.polyhedron = pldag.NewPolyhedron(aMatrix, nil)
 	ruleset.dependentVariables = []string{primitiveID}
 
@@ -266,7 +266,7 @@ func Test_RuleSet_setConstraint_shouldAddConstraintIDToVariables(t *testing.T) {
 	constraint, _ := pldag.NewAtLeastConstraint([]string{primitiveID}, 1)
 
 	ruleset := Ruleset{}
-	aMatrix := pldag.NewSparseMatrix(nil, nil, nil, pldag.NewShape(0, 1))
+	aMatrix := NewSparseMatrix(nil, nil, nil, pldag.NewShape(0, 1))
 	ruleset.polyhedron = pldag.NewPolyhedron(aMatrix, nil)
 	ruleset.dependentVariables = []string{primitiveID}
 
@@ -281,7 +281,7 @@ func Test_RuleSet_setConstraint_shouldAddTwoRowsToPolyhedron(t *testing.T) {
 	constraint, _ := pldag.NewAtLeastConstraint([]string{primitiveID}, 1)
 
 	ruleset := Ruleset{}
-	aMatrix := pldag.NewSparseMatrix(nil, nil, nil, pldag.NewShape(0, 1))
+	aMatrix := NewSparseMatrix(nil, nil, nil, pldag.NewShape(0, 1))
 	ruleset.polyhedron = pldag.NewPolyhedron(aMatrix, nil)
 	ruleset.dependentVariables = []string{primitiveID}
 
@@ -296,7 +296,7 @@ func Test_RuleSet_setConstraint_shouldAddTwoBiases(t *testing.T) {
 	constraint, _ := pldag.NewAtLeastConstraint([]string{primitiveID}, 1)
 
 	ruleset := Ruleset{}
-	aMatrix := pldag.NewSparseMatrix(nil, nil, nil, pldag.NewShape(0, 1))
+	aMatrix := NewSparseMatrix(nil, nil, nil, pldag.NewShape(0, 1))
 	ruleset.polyhedron = pldag.NewPolyhedron(aMatrix, nil)
 	ruleset.dependentVariables = []string{primitiveID}
 
