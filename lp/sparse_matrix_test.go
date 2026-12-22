@@ -80,7 +80,7 @@ func Test_SparseMatrix_AsDense(t *testing.T) {
 	assert.Equal(t, want, got)
 }
 
-func Test_SparseMatrix_copy_shouldNotShareSlicesWithOriginal(t *testing.T) {
+func Test_SparseMatrix_copy_givenExtendedOriginal_shouldNotChangeCopy(t *testing.T) {
 	original := SparseMatrix{
 		rows:    []int{0},
 		columns: []int{1},
@@ -89,10 +89,41 @@ func Test_SparseMatrix_copy_shouldNotShareSlicesWithOriginal(t *testing.T) {
 	}
 
 	sparseMatrixCopy := original.copy()
+	original.AddRow([]int{1, 0})
 
-	assert.NotSame(t, &original.rows[0], &sparseMatrixCopy.rows[0])
-	assert.NotSame(t, &original.columns[0], &sparseMatrixCopy.columns[0])
-	assert.NotSame(t, &original.values[0], &sparseMatrixCopy.values[0])
+	assert.Equal(
+		t,
+		SparseMatrix{
+			rows:    []int{0},
+			columns: []int{1},
+			values:  []int{2},
+			shape:   Shape{1, 2},
+		},
+		sparseMatrixCopy,
+	)
+}
+
+func Test_SparseMatrix_copy_givenExtendedCopy_shouldNotChangeOriginal(t *testing.T) {
+	original := SparseMatrix{
+		rows:    []int{0},
+		columns: []int{1},
+		values:  []int{2},
+		shape:   Shape{1, 2},
+	}
+
+	sparseMatrixCopy := original.copy()
+	sparseMatrixCopy.AddRow([]int{1, 0})
+
+	assert.Equal(
+		t,
+		SparseMatrix{
+			rows:    []int{0},
+			columns: []int{1},
+			values:  []int{2},
+			shape:   Shape{1, 2},
+		},
+		original,
+	)
 }
 
 func Test_NewSparseMatrix_givenValidEntries_shouldReturnNoError(t *testing.T) {
@@ -233,7 +264,7 @@ func Test_SparseMatrix_AddRow(t *testing.T) {
 			},
 		},
 		{
-			name: "row shorter than number of columns",
+			name: "row shorter than number of columns, should not change column count",
 			sparseMatrix: SparseMatrix{
 				shape: Shape{0, 3},
 			},
@@ -246,7 +277,7 @@ func Test_SparseMatrix_AddRow(t *testing.T) {
 			},
 		},
 		{
-			name: "row longer than number of columns",
+			name: "row longer than number of columns, should change column count",
 			sparseMatrix: SparseMatrix{
 				rows:    []int{0},
 				columns: []int{0},

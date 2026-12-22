@@ -62,13 +62,14 @@ func validateSparseMatrix(rows, columns, values []int, shape Shape) error {
 }
 
 func allInRange(indices []int, size int) bool {
-	notInRange := func(i int) bool {
-		return i < 0 || i >= size
+	for _, index := range indices {
+		notInRange := index < 0 || index >= size
+		if notInRange {
+			return false
+		}
 	}
-	return !slices.ContainsFunc(
-		indices,
-		notInRange,
-	)
+
+	return true
 }
 
 func NewSparseMatrixFromDense(matrix [][]int) SparseMatrix {

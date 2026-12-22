@@ -71,14 +71,38 @@ func Test_Extend_extendToEmptyPolyhedron(t *testing.T) {
 	assert.Equal(t, []int{1}, polyhedron.bVector)
 }
 
-func Test_Polyhedron_Copy_shouldNotShareBVectorWithOriginal(t *testing.T) {
+func Test_Polyhedron_Copy_givenExtendedOriginal_shouldNotChangeCopy(t *testing.T) {
 	original := Polyhedron{
 		bVector: []int{2},
 	}
 
 	polyhedronCopy := original.Copy()
+	original.Extend([]int{0, 1}, 2)
 
-	assert.NotSame(t, &original.bVector[0], &polyhedronCopy.bVector[0])
+	assert.Equal(
+		t,
+		Polyhedron{
+			bVector: []int{2},
+		},
+		*polyhedronCopy,
+	)
+}
+
+func Test_Polyhedron_Copy_givenExtendedCopy_shouldNotChangeOriginal(t *testing.T) {
+	original := Polyhedron{
+		bVector: []int{2},
+	}
+
+	polyhedronCopy := original.Copy()
+	polyhedronCopy.Extend([]int{0, 1}, 2)
+
+	assert.Equal(
+		t,
+		Polyhedron{
+			bVector: []int{2},
+		},
+		original,
+	)
 }
 
 func Test_NewPolyhedron_givenOneBiasPerRow_shouldReturnNoError(t *testing.T) {

@@ -25,19 +25,13 @@ type Ruleset struct {
 // For when creating a rule set from a serialized representation
 // When setting up new rule sets, use RulesetCreator instead
 func HydrateRuleSet(
-	aMatrix lp.SparseMatrix,
-	bVector []int,
+	polyhedron *lp.Polyhedron,
 	dependentVariables []string,
 	independentVariables []string,
 	selectableVariables []string,
 	preferredVariables []string,
 	periodVariables TimeBoundVariables,
 ) (Ruleset, error) {
-	polyhedron, err := lp.NewPolyhedron(aMatrix, bVector)
-	if err != nil {
-		return Ruleset{}, err
-	}
-
 	return newRuleset(
 		polyhedron,
 		selectableVariables,
