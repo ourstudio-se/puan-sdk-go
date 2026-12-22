@@ -4,6 +4,7 @@ import (
 	"github.com/go-errors/errors"
 
 	"github.com/ourstudio-se/puan-sdk-go/internal/utils"
+	"github.com/ourstudio-se/puan-sdk-go/lp"
 	"github.com/ourstudio-se/puan-sdk-go/puanerror"
 )
 
@@ -255,22 +256,24 @@ func CreatePolyhedron(
 	variables []string,
 	constraints Constraints,
 	assumeConstraints AuxiliaryConstraints,
-) *Polyhedron {
-	var aMatrix [][]int
+) (*lp.Polyhedron, error) {
+	aMatrix := lp.SparseMatrix{}
 	var bVector []int
 
 	constraintsWithSupport := toAuxiliaryConstraintsWithSupport(constraints)
+
 	var constraintsInMatrix AuxiliaryConstraints
 	constraintsInMatrix = append(constraintsInMatrix, constraintsWithSupport...)
 	constraintsInMatrix = append(constraintsInMatrix, assumeConstraints...)
 	for _, c := range constraintsInMatrix {
 		row := c.asMatrixRow(variables)
+		aMatrix.AddRow(row)
+
 		bias := int(c.bias)
-		aMatrix = append(aMatrix, row)
 		bVector = append(bVector, bias)
 	}
 
-	return NewPolyhedron(aMatrix, bVector)
+	return lp.NewPolyhedron(aMatrix, bVector)
 }
 
 func (m *Model) PrimitiveVariables() []string {

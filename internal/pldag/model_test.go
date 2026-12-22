@@ -6,6 +6,7 @@ import (
 	"testing"
 
 	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 )
 
 func Test_Coefficients_negate(t *testing.T) {
@@ -133,7 +134,8 @@ func TestModel_NewPolyhedron(t *testing.T) {
 	implyID, _ := model.SetImply("w", xorID)
 	_ = model.Assume(implyID)
 
-	lp := CreatePolyhedron(model.variables, model.constraints, model.assumeConstraints)
+	polyhedron, err := CreatePolyhedron(model.variables, model.constraints, model.assumeConstraints)
+	require.NoError(t, err)
 
 	expectedVector := []int{0, 1, 1, 2, 4, 0, 1, 1, 1, -1, 0, 0, -2, 1, -1, 0, -1}
 	expectedMatrix := [][]int{
@@ -156,7 +158,9 @@ func TestModel_NewPolyhedron(t *testing.T) {
 		{0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, -1},
 	}
 
-	assertEqual(t, expectedMatrix, lp.aMatrix, expectedVector, lp.bVector)
+	actualMatrix := polyhedron.A().AsDense()
+
+	assertEqual(t, expectedMatrix, actualMatrix, expectedVector, polyhedron.B())
 }
 
 func TestModel_NewPolyhedron_withImpliesOr(t *testing.T) {
@@ -175,7 +179,8 @@ func TestModel_NewPolyhedron_withImpliesOr(t *testing.T) {
 	if err != nil {
 		assert.NoError(t, err)
 	}
-	lp := CreatePolyhedron(model.variables, model.constraints, model.assumeConstraints)
+	polyhedron, err := CreatePolyhedron(model.variables, model.constraints, model.assumeConstraints)
+	require.NoError(t, err)
 
 	expectedVector := []int{1, 1, 1, 0, -1, 0, -1}
 	expectedMatrix := [][]int{
@@ -188,7 +193,9 @@ func TestModel_NewPolyhedron_withImpliesOr(t *testing.T) {
 		{0, 0, 0, 0, 0, -1},
 	}
 
-	assertEqual(t, expectedMatrix, lp.aMatrix, expectedVector, lp.bVector)
+	actualMatrix := polyhedron.A().AsDense()
+
+	assertEqual(t, expectedMatrix, actualMatrix, expectedVector, polyhedron.B())
 }
 
 func assertEqual(

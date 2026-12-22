@@ -9,11 +9,12 @@ import (
 	"github.com/ourstudio-se/puan-sdk-go/internal/pldag"
 	"github.com/ourstudio-se/puan-sdk-go/internal/utils"
 	"github.com/ourstudio-se/puan-sdk-go/internal/weights"
+	"github.com/ourstudio-se/puan-sdk-go/lp"
 	"github.com/ourstudio-se/puan-sdk-go/puanerror"
 )
 
 type Ruleset struct {
-	polyhedron           *pldag.Polyhedron
+	polyhedron           *lp.Polyhedron
 	selectableVariables  []string
 	dependentVariables   []string
 	independentVariables []string
@@ -24,15 +25,13 @@ type Ruleset struct {
 // For when creating a rule set from a serialized representation
 // When setting up new rule sets, use RulesetCreator instead
 func HydrateRuleSet(
-	aMatrix [][]int,
-	bVector []int,
+	polyhedron *lp.Polyhedron,
 	dependentVariables []string,
 	independentVariables []string,
 	selectableVariables []string,
 	preferredVariables []string,
 	periodVariables TimeBoundVariables,
 ) (Ruleset, error) {
-	polyhedron := pldag.NewPolyhedron(aMatrix, bVector)
 	return newRuleset(
 		polyhedron,
 		selectableVariables,
@@ -44,7 +43,7 @@ func HydrateRuleSet(
 }
 
 func newRuleset(
-	polyhedron *pldag.Polyhedron,
+	polyhedron *lp.Polyhedron,
 	selectableVariables []string,
 	dependentVariables []string,
 	independentVariables []string,
@@ -54,6 +53,15 @@ func newRuleset(
 	if polyhedron == nil {
 		return Ruleset{}, errors.Errorf(
 			"%w: polyhedron cannot be nil",
+			puanerror.InvalidArgument,
+		)
+	}
+
+	oneColumnPerDependentVariable :=
+		polyhedron.A().Shape().NrOfColumns() == len(dependentVariables)
+	if !oneColumnPerDependentVariable {
+		return Ruleset{}, errors.Errorf(
+			"%w: polyhedron must have one column per dependent variable",
 			puanerror.InvalidArgument,
 		)
 	}
@@ -122,7 +130,7 @@ func validateVariables(selectable, dependent, independent, preferreds, periods [
 	return nil
 }
 
-func (r *Ruleset) Polyhedron() *pldag.Polyhedron {
+func (r *Ruleset) Polyhedron() *lp.Polyhedron {
 	return r.polyhedron
 }
 
@@ -195,32 +203,13 @@ func (r *Ruleset) FindPeriodInSolution(solution Solution) (Period, error) {
 }
 
 func (r *Ruleset) copy() Ruleset {
-	aMatrix := r.polyhedron.A()
-	aMatrixCopy := make([][]int, len(r.polyhedron.A()))
-	for i := range aMatrix {
-		aMatrixCopy[i] = make([]int, len(aMatrix[i]))
-		copy(aMatrixCopy[i], aMatrix[i])
-	}
+	polyhedron := r.polyhedron.Copy()
 
-	bVector := make([]int, len(r.polyhedron.B()))
-	copy(bVector, r.polyhedron.B())
-
-	polyhedron := pldag.NewPolyhedron(aMatrixCopy, bVector)
-
-	dependantVariableIDs := make([]string, len(r.dependentVariables))
-	copy(dependantVariableIDs, r.dependentVariables)
-
-	independentVariablesIDs := make([]string, len(r.independentVariables))
-	copy(independentVariablesIDs, r.independentVariables)
-
-	selectableVariables := make([]string, len(r.selectableVariables))
-	copy(selectableVariables, r.selectableVariables)
-
-	preferredIDs := make([]string, len(r.preferredVariables))
-	copy(preferredIDs, r.preferredVariables)
-
-	periodVariables := make([]TimeBoundVariable, len(r.periodVariables))
-	copy(periodVariables, r.periodVariables)
+	dependantVariableIDs := slices.Clone(r.dependentVariables)
+	independentVariablesIDs := slices.Clone(r.independentVariables)
+	selectableVariables := slices.Clone(r.selectableVariables)
+	preferredIDs := slices.Clone(r.preferredVariables)
+	periodVariables := slices.Clone(r.periodVariables)
 
 	return Ruleset{
 		polyhedron:           polyhedron,
@@ -387,7 +376,7 @@ func (r *Ruleset) setAuxiliaryConstraint(constraint pldag.AuxiliaryConstraint) e
 		return err
 	}
 
-	r.polyhedron.Extend(row, constraint.Bias())
+	r.polyhedron.Extend(row, int(constraint.Bias()))
 
 	return nil
 }

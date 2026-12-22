@@ -6,7 +6,7 @@ import (
 
 	"github.com/go-errors/errors"
 
-	"github.com/ourstudio-se/puan-sdk-go/internal/pldag"
+	"github.com/ourstudio-se/puan-sdk-go/lp"
 	"github.com/ourstudio-se/puan-sdk-go/puan"
 )
 
@@ -58,7 +58,7 @@ func (response SolutionResponse) getManySolutions(
 	return entities, nil
 }
 
-func toSparseMatrix(entity pldag.SparseMatrix) SparseMatrix {
+func toSparseMatrixPayload(entity lp.SparseMatrix) SparseMatrix {
 	return SparseMatrix{
 		Rows: entity.Rows(),
 		Cols: entity.Columns(),
