@@ -4,8 +4,11 @@ import (
 	"math"
 	"testing"
 
+	"github.com/go-faker/faker/v4/pkg/options"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
+
+	"github.com/ourstudio-se/puan-sdk-go/internal/fake"
 )
 
 func Test_concat_noSharedVariables(t *testing.T) {
@@ -258,6 +261,51 @@ func Test_calculateWeights(t *testing.T) {
 	assert.Equal(t, expected, actual)
 }
 
+func Test_Calculate_givenManyPeriodsAndManySelections_shouldBeBelowSaturationLimit(t *testing.T) {
+	selectableIDs := fake.New[[]string](
+		func(oo *options.Options) {
+			oo.RandomMinSliceSize = 300
+			oo.RandomMaxSliceSize = 300
+		},
+	)
+	preferredIDs := fake.New[[]string](
+		func(oo *options.Options) {
+			oo.RandomMinSliceSize = 30
+			oo.RandomMaxSliceSize = 30
+		},
+	)
+	periodIDs := fake.New[[]string](
+		func(oo *options.Options) {
+			oo.RandomMinSliceSize = 30
+			oo.RandomMaxSliceSize = 30
+		},
+	)
+
+	selected := Selections{
+		{
+			id:     fake.New[string](),
+			action: ADD,
+		},
+		{
+			id:     fake.New[string](),
+			action: ADD,
+		},
+		{
+			id:     fake.New[string](),
+			action: ADD,
+		},
+		{
+			id:     fake.New[string](),
+			action: ADD,
+		},
+	}
+
+	actual, err := Calculate(selectableIDs, selected, preferredIDs, periodIDs)
+
+	require.NoError(t, err)
+	assert.False(t, actual.AboveSaturationLimit())
+}
+
 func Test_abs(t *testing.T) {
 	theories := []struct {
 		input    int
@@ -398,6 +446,18 @@ func Test_calculatePeriodWeights(t *testing.T) {
 			want: Weights{
 				"a": 0,
 				"b": -4,
+			},
+		},
+		{
+			name:           "many periods should have linear steps",
+			periodIDs:      []string{"p1", "p2", "p3", "p4"},
+			notSelectedSum: -1,
+			preferredSum:   -2,
+			want: Weights{
+				"p1": 0,
+				"p2": -4,
+				"p3": -8,
+				"p4": -12,
 			},
 		},
 	}
