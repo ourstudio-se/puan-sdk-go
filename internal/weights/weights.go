@@ -175,25 +175,18 @@ func calculatePeriodWeights(
 	notSelectedSum int,
 	preferredWeightsSum int,
 ) (Weights, error) {
-	periodWeights := make(Weights)
-
 	threshold, err := absSum(notSelectedSum, preferredWeightsSum)
 	if err != nil {
 		return Weights{}, err
 	}
-	threshold = -threshold
 
-	periodWeightSum := threshold
+	// Exactly one period can be active, so each step only has to
+	// outweigh everything with lower priority.
+	step := threshold + 1
+
+	periodWeights := make(Weights)
 	for i, periodID := range periodIDs {
-		if i == 0 {
-			periodWeights[periodID] = 0
-
-			continue
-		}
-
-		weight := periodWeightSum - 1
-		periodWeights[periodID] = weight
-		periodWeightSum += weight
+		periodWeights[periodID] = -i * step
 	}
 
 	return periodWeights, nil
