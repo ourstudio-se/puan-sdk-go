@@ -7,6 +7,7 @@ import (
 	"github.com/ourstudio-se/puan-sdk-go/internal/weights"
 	"github.com/ourstudio-se/puan-sdk-go/puan"
 	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 )
 
 func Test_newSolveRequest(t *testing.T) {
@@ -61,7 +62,7 @@ func Test_newSolveRequestFromQuery_givenQuery_shouldReturnSolveRequest(t *testin
 	assert.Equal(t, want, got)
 }
 
-func Test_newSolveRequestFromMultiQuery(t *testing.T) {
+func Test_newSolveRequestsFromMultiQuery(t *testing.T) {
 	polyhedron := fake.NewPolyhedron()
 	variableIDs := []string{"x", "y"}
 	queryWeights := []weights.Weights{
@@ -75,22 +76,39 @@ func Test_newSolveRequestFromMultiQuery(t *testing.T) {
 		queryWeights,
 	)
 
-	got := newSolveRequestFromMultiQuery(query)
+	got := newSolveRequestsFromMultiQuery(query)
 
-	want := SolveRequest{
-		Polyhedron: Polyhedron{
-			A: toSparseMatrixPayload(polyhedron.A()),
-			B: polyhedron.B(),
-			Variables: []Variable{
-				{ID: "x", Bound: [2]int{0, 1}},
-				{ID: "y", Bound: [2]int{0, 1}},
+	want := []SolveRequest{
+		{
+			Polyhedron: Polyhedron{
+				A: toSparseMatrixPayload(polyhedron.A()),
+				B: polyhedron.B(),
+				Variables: []Variable{
+					{ID: "x", Bound: [2]int{0, 1}},
+					{ID: "y", Bound: [2]int{0, 1}},
+				},
 			},
+			Objectives: []Objective{
+				{"x": 3, "y": 4},
+				{"x": 1, "y": 2},
+			},
+			Direction: DefaultDirection,
 		},
-		Objectives: []Objective{
-			{"x": 3, "y": 4},
-			{"x": 1, "y": 2},
-		},
-		Direction: DefaultDirection,
 	}
 	assert.Equal(t, want, got)
+}
+
+func Test_newSolveRequestsFromMultiQuery_givenTooManyObjectives_shouldChunk(t *testing.T) {
+	weightGroups := make([]weights.Weights, maxObjectivesPerRequest+1)
+	query := puan.NewMultiWeightSolverQuery(
+		fake.NewPolyhedron(),
+		fake.New[[]string](),
+		weightGroups,
+	)
+
+	payloads := newSolveRequestsFromMultiQuery(query)
+
+	require.Len(t, payloads, 2)
+	assert.Len(t, payloads[0].Objectives, maxObjectivesPerRequest)
+	assert.Len(t, payloads[1].Objectives, 1)
 }
