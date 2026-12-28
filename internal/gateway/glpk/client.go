@@ -98,8 +98,22 @@ func (c *Client) doSolveRequest(request *http.Request) (SolutionResponse, error)
 func (c *Client) SolveWithManyWeights(
 	query *puan.MultiWeightSolverQuery,
 ) ([]puan.Solution, error) {
-	payload := newSolveRequestFromMultiQuery(query)
+	payloads := newSolveRequestsFromMultiQuery(query)
 
+	var solutions []puan.Solution
+	for _, payload := range payloads {
+		solutionsForPayload, err := c.solveMany(payload)
+		if err != nil {
+			return nil, err
+		}
+
+		solutions = append(solutions, solutionsForPayload...)
+	}
+
+	return solutions, nil
+}
+
+func (c *Client) solveMany(payload SolveRequest) ([]puan.Solution, error) {
 	request, err := c.newRequest(payload)
 	if err != nil {
 		return nil, err
@@ -110,7 +124,7 @@ func (c *Client) SolveWithManyWeights(
 		return nil, err
 	}
 
-	wantCount := len(query.WeightGroups())
+	wantCount := len(payload.Objectives)
 	solutions, err := response.getManySolutions(wantCount)
 	if err != nil {
 		return nil, err

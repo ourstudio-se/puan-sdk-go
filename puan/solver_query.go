@@ -37,20 +37,20 @@ func (q *SolverQuery) Weights() weights.Weights {
 }
 
 type MultiWeightSolverQuery struct {
-	polyhedron *lp.Polyhedron
-	variables  []string
-	weights    []weights.Weights
+	polyhedron   *lp.Polyhedron
+	variables    []string
+	weightGroups []weights.Weights
 }
 
 func NewMultiWeightSolverQuery(
 	polyhedron *lp.Polyhedron,
 	variables []string,
-	weights []weights.Weights,
+	weightGroups []weights.Weights,
 ) *MultiWeightSolverQuery {
 	return &MultiWeightSolverQuery{
-		polyhedron: polyhedron,
-		variables:  variables,
-		weights:    weights,
+		polyhedron:   polyhedron,
+		variables:    variables,
+		weightGroups: weightGroups,
 	}
 }
 
@@ -63,7 +63,7 @@ func (q *MultiWeightSolverQuery) Variables() []string {
 }
 
 func (q *MultiWeightSolverQuery) WeightGroups() []weights.Weights {
-	return q.weights
+	return q.weightGroups
 }
 
 func (q *MultiWeightSolverQuery) validateWeightLimit() error {

@@ -1,11 +1,16 @@
 package glpk
 
 import (
+	"slices"
+
+	"github.com/ourstudio-se/puan-sdk-go/internal/weights"
 	"github.com/ourstudio-se/puan-sdk-go/lp"
 	"github.com/ourstudio-se/puan-sdk-go/puan"
 )
 
 const DefaultDirection = "maximize"
+
+const maxObjectivesPerRequest = 70
 
 func newSolveRequestFromQuery(
 	query *puan.SolverQuery,
@@ -21,21 +26,35 @@ func newSolveRequestFromQuery(
 	return request
 }
 
-func newSolveRequestFromMultiQuery(
+func newSolveRequestsFromMultiQuery(
 	query *puan.MultiWeightSolverQuery,
-) SolveRequest {
-	objectives := make([]Objective, len(query.WeightGroups()))
-	for i, weights := range query.WeightGroups() {
-		objectives[i] = Objective(weights)
+) []SolveRequest {
+	objectives := toManyObjectives(query.WeightGroups())
+
+	// Solver can time out if it has to solve with too many
+	// objectives at once. Chunk them to prevent this.
+	chunkedObjectives := slices.Chunk(objectives, maxObjectivesPerRequest)
+
+	var requests []SolveRequest
+	for objectiveChunk := range chunkedObjectives {
+		request := newSolveRequest(
+			query.Polyhedron(),
+			query.Variables(),
+			objectiveChunk...,
+		)
+		requests = append(requests, request)
 	}
 
-	request := newSolveRequest(
-		query.Polyhedron(),
-		query.Variables(),
-		objectives...,
-	)
+	return requests
+}
 
-	return request
+func toManyObjectives(weightGroups []weights.Weights) []Objective {
+	objectives := make([]Objective, len(weightGroups))
+	for i, weightGroup := range weightGroups {
+		objectives[i] = Objective(weightGroup)
+	}
+
+	return objectives
 }
 
 func newSolveRequest(
